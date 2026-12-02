@@ -28,6 +28,13 @@ struct ScreenshotsView: View {
             }
         }
         .onAppear { library.reload() }
+        .onChange(of: model.selectAllRequest) {
+            withAnimation(AppMotion.snappy) { library.selectAll() }
+        }
+        .onChange(of: model.copyRequest) {
+            let selected = library.selectedShots
+            if !selected.isEmpty { copy(selected.map(\.url)) }
+        }
     }
 
     // MARK: - Barra

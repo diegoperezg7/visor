@@ -156,6 +156,21 @@ final class NotchViewModel {
         return resume ?? live ?? last ?? notice
     }
 
+    /// Cada incremento pide seleccionar todo (⌘A) o copiar lo seleccionado (⌘C) en
+    /// la seccion abierta; lo atienden la bandeja, el historial y las capturas.
+    private(set) var selectAllRequest = 0
+    private(set) var copyRequest = 0
+
+    /// ⌘A y ⌘C del panel: solo en las secciones con tarjetas.
+    func shortcut(_ shortcut: NotchPanel.Shortcut) -> Bool {
+        guard isOpen, [.shelf, .clipboard, .screenshots].contains(tab) else { return false }
+        switch shortcut {
+        case .selectAll: selectAllRequest += 1
+        case .copy: copyRequest += 1
+        }
+        return true
+    }
+
     /// ⌘clic: marca o desmarca una.
     func toggleSelection(_ id: UUID) {
         if selection.remove(id) == nil { selection.insert(id) }

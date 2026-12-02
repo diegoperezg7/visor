@@ -88,6 +88,30 @@ final class NotchViewModelTests: XCTestCase {
         XCTAssertEqual(RangeSelection.extend(["x"], anchor: "c", to: "a", in: ["a", "b", "c"]), ["x", "a", "b", "c"])
     }
 
+    func testCommandAAndCAreRecognized() throws {
+        func key(_ characters: String, _ flags: NSEvent.ModifierFlags) throws -> NSEvent {
+            try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0,
+                                           context: nil, characters: characters, charactersIgnoringModifiers: characters,
+                                           isARepeat: false, keyCode: 0))
+        }
+        XCTAssertEqual(NotchPanel.shortcut(for: try key("a", .command)), .selectAll)
+        XCTAssertEqual(NotchPanel.shortcut(for: try key("c", .command)), .copy)
+        XCTAssertNil(NotchPanel.shortcut(for: try key("c", [.command, .shift])))
+        XCTAssertNil(NotchPanel.shortcut(for: try key("a", [])))
+    }
+
+    func testShortcutsOnlyApplyToSectionsWithCards() {
+        let model = makeModel()
+        XCTAssertFalse(model.shortcut(.selectAll), "cerrado")
+        model.open(reason: .hotKey, tab: .clipboard)
+        XCTAssertTrue(model.shortcut(.selectAll))
+        XCTAssertTrue(model.shortcut(.copy))
+        XCTAssertEqual(model.selectAllRequest, 1)
+        XCTAssertEqual(model.copyRequest, 1)
+        model.tab = .calendar
+        XCTAssertFalse(model.shortcut(.selectAll))
+    }
+
     func testClosingRemembersTheTabButNotLiveActivities() {
         let model = makeModel()
         model.open(reason: .hover, tab: .screenshots)

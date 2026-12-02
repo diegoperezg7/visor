@@ -54,6 +54,7 @@ final class NotchController {
         container.addSubview(hosting)
         panel.contentView = container
         hosting.frame = container.bounds
+        panel.onShortcut = { [weak self] shortcut in self?.model.shortcut(shortcut) ?? false }
         panel.onCancel = { [weak self] in
             guard let self else { return }
             self.model.escape(screenshots: self.screenshots)

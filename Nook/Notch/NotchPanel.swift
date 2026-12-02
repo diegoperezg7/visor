@@ -44,6 +44,29 @@ final class NotchPanel: NSPanel {
         onCancel?()
     }
 
+    enum Shortcut { case selectAll, copy }
+    /// ⌘A o ⌘C sobre las tarjetas; devuelve si se ha usado.
+    var onShortcut: ((Shortcut) -> Bool)?
+
+    static func shortcut(for event: NSEvent) -> Shortcut? {
+        guard event.type == .keyDown,
+              event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else { return nil }
+        switch event.charactersIgnoringModifiers?.lowercased() {
+        case "a": return .selectAll
+        case "c": return .copy
+        default: return nil
+        }
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        // Con texto en el buscador, ⌘A y ⌘C son de ese texto.
+        let editingText = (firstResponder as? NSText).map { !$0.string.isEmpty } ?? false
+        if !editingText, let shortcut = Self.shortcut(for: event), onShortcut?(shortcut) == true {
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
     // Quick Look busca su controlador en la cadena de respuesta.
     override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { true }
 

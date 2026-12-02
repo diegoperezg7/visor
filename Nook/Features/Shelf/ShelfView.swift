@@ -94,6 +94,18 @@ struct ItemStrip: View {
             }
         }
         .frame(height: NotchMetrics.cardRowHeight)
+        .onChange(of: model.selectAllRequest) {
+            withAnimation(AppMotion.snappy) { model.selection = Set(items.map(\.id)) }
+        }
+        .onChange(of: model.copyRequest) { copySelection() }
+    }
+
+    /// ⌘C: copia las seleccionadas, como pulsar una de ellas.
+    private func copySelection() {
+        let selected = selectedItems
+        guard !selected.isEmpty else { return }
+        store.copyItems(selected)
+        model.didCopy()
     }
 
     private func select(_ item: NotchItem, range: Bool) {

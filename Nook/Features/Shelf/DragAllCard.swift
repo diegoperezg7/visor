@@ -2,39 +2,90 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Primera tarjeta de la bandeja cuando hay varios archivos: al arrastrarla salen
-/// todos a la vez (a un correo, un chat o una carpeta).
+/// Primera tarjeta de la bandeja y del historial. Sin seleccion, "Arrastrar todo":
+/// al arrastrarla salen todos a la vez (a un correo, un chat o una carpeta). Con
+/// tarjetas seleccionadas dice cuantas son, las arrastra a ellas y deja copiarlas o
+/// quitar la seleccion.
 struct DragAllCard: View {
-    let count: Int
-    let urls: () -> [URL]
+    /// Lo que sale sin seleccion ("4 archivos").
+    let caption: String
+    /// Tarjetas seleccionadas; 0 si no hay seleccion.
+    let selected: Int
+    let entries: () -> [DragEntry]
     let onDragStart: () -> Void
+    var onCopy: (() -> Void)?
+    var onClear: (() -> Void)?
     @State private var hovering = false
+    @State private var copied = false
+
+    private var selecting: Bool { selected > 0 }
 
     var body: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "square.stack.3d.up.fill")
+        VStack(spacing: 6) {
+            Image(systemName: selecting ? "checkmark.circle.fill" : "square.stack.3d.up.fill")
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(AppColors.accent)
+                .contentTransition(.symbolEffect(.replace))
             VStack(spacing: 2) {
-                Text("Arrastrar todo")
-                    .font(AppTypography.cardTitle)
-                    .foregroundStyle(AppColors.textPrimary)
-                Text("\(count) archivos")
+                Group {
+                    if selecting {
+                        Text(selected == 1 ? String(localized: "1 seleccionado") : String(localized: "\(selected) seleccionados"))
+                    } else {
+                        Text("Arrastrar todo")
+                    }
+                }
+                .font(AppTypography.cardTitle)
+                .foregroundStyle(AppColors.textPrimary)
+                .contentTransition(.numericText())
+                Text(selecting ? String(localized: "Arrástralos juntos") : caption)
                     .font(AppTypography.cardCaption)
                     .foregroundStyle(AppColors.textSecondary)
             }
         }
+        .padding(.bottom, selecting ? 26 : 0)
         .frame(width: ItemCard.size.width, height: ItemCard.size.height)
         .liquidGlass(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(hovering ? AppColors.accent : AppColors.accentBorder,
-                              style: StrokeStyle(lineWidth: hovering ? 1.5 : 1, dash: [5, 4]))
+                .strokeBorder(hovering || selecting ? AppColors.accent : AppColors.accentBorder,
+                              style: StrokeStyle(lineWidth: hovering ? 1.5 : 1, dash: selecting ? [] : [5, 4]))
         }
         .scaleEffect(hovering && !AppMotion.reduceMotion ? 1.045 : 1)
-        .overlay { MultiDragSource(urls: urls, onDragStart: onDragStart) }
+        .overlay { MultiDragSource(entries: entries, onDragStart: onDragStart) }
+        // Encima de la capa de arrastre, para que los botones reciban el clic.
+        .overlay(alignment: .bottom) {
+            if selecting {
+                HStack(spacing: 4) {
+                    smallButton(copied ? "Copiado" : "Copiar") {
+                        onCopy?()
+                        withAnimation(AppMotion.snappy) { copied = true }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                            withAnimation(AppMotion.snappy) { copied = false }
+                        }
+                    }
+                    smallButton("Quitar") { onClear?() }
+                        .help(Text("Quitar selección"))
+                }
+                .padding(.bottom, 10)
+                .transition(.opacity)
+            }
+        }
         .onHover { inside in withAnimation(AppMotion.snappy) { hovering = inside } }
-        .help(Text("Arrastra para sacar todos los archivos de la bandeja"))
+        .animation(AppMotion.snappy, value: selected)
+        .help(selecting ? Text("Arrastra para sacar las tarjetas seleccionadas") : Text("Arrastra para sacarlos todos"))
+    }
+
+    private func smallButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(AppTypography.cardCaption.weight(.semibold))
+                .foregroundStyle(AppColors.textPrimary)
+                .padding(.horizontal, 9)
+                .frame(height: 22)
+                .liquidGlass(in: Capsule(), interactive: true)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -78,11 +129,6 @@ struct MultiDragSource: NSViewRepresentable {
     var onClick: ((NSEvent) -> Void)?
     /// Encima de una tarjeta tapa su `onHover`: avisa ella de cuando entra y sale el raton.
     var onHover: ((Bool) -> Void)?
-
-    init(urls: @escaping () -> [URL], onDragStart: @escaping () -> Void) {
-        entries = { urls().map(DragEntry.file) }
-        self.onDragStart = onDragStart
-    }
 
     init(entries: @escaping () -> [DragEntry], onDragStart: @escaping () -> Void,
          onHover: ((Bool) -> Void)? = nil, onClick: ((NSEvent) -> Void)? = nil) {

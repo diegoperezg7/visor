@@ -43,7 +43,7 @@ struct ClipboardView: View {
             if visibleItems.isEmpty {
                 emptyState
             } else {
-                ItemStrip(items: visibleItems, store: store, model: model,
+                ItemStrip(items: visibleItems, store: store, model: model, dragAll: dragAll,
                           highlightedID: searchFocused ? visibleItems[min(highlight, visibleItems.count - 1)].id : nil)
             }
         }
@@ -123,6 +123,16 @@ struct ClipboardView: View {
             return AnyView(NoticePill(text: "Sin acceso", detail: "Visor no tiene acceso al portapapeles", action: "Permitir…") {
                 NSWorkspace.shared.open(ClipboardAccess.settingsURL)
             })
+        }
+    }
+
+    /// Con varias a la vista, "Arrastrar todo" saca las que deja ver el filtro o la
+    /// busqueda.
+    private var dragAll: ItemStrip.DragAll? {
+        let visible = visibleItems
+        guard visible.count >= 2 else { return nil }
+        return ItemStrip.DragAll(caption: String(localized: "\(visible.count) elementos")) { [store] in
+            visible.compactMap(store.dragEntry)
         }
     }
 

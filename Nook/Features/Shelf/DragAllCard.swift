@@ -76,15 +76,19 @@ struct MultiDragSource: NSViewRepresentable {
     let entries: () -> [DragEntry]
     let onDragStart: () -> Void
     var onClick: ((NSEvent) -> Void)?
+    /// Encima de una tarjeta tapa su `onHover`: avisa ella de cuando entra y sale el raton.
+    var onHover: ((Bool) -> Void)?
 
     init(urls: @escaping () -> [URL], onDragStart: @escaping () -> Void) {
         entries = { urls().map(DragEntry.file) }
         self.onDragStart = onDragStart
     }
 
-    init(entries: @escaping () -> [DragEntry], onDragStart: @escaping () -> Void, onClick: ((NSEvent) -> Void)? = nil) {
+    init(entries: @escaping () -> [DragEntry], onDragStart: @escaping () -> Void,
+         onHover: ((Bool) -> Void)? = nil, onClick: ((NSEvent) -> Void)? = nil) {
         self.entries = entries
         self.onDragStart = onDragStart
+        self.onHover = onHover
         self.onClick = onClick
     }
 
@@ -98,13 +102,24 @@ struct MultiDragSource: NSViewRepresentable {
         view.entries = entries
         view.onDragStart = onDragStart
         view.onClick = onClick
+        view.onHover = onHover
     }
 
     final class DragView: NSView, NSDraggingSource {
         var entries: () -> [DragEntry] = { [] }
         var onDragStart: () -> Void = {}
         var onClick: ((NSEvent) -> Void)?
+        var onHover: ((Bool) -> Void)?
         private var downEvent: NSEvent?
+
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            trackingAreas.forEach(removeTrackingArea)
+            addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
+        }
+
+        override func mouseEntered(with event: NSEvent) { onHover?(true) }
+        override func mouseExited(with event: NSEvent) { onHover?(false) }
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 

@@ -91,7 +91,8 @@ struct ScreenshotsView: View {
                 // Clic marca o desmarca; ⇧clic, el rango desde la ultima marcada.
                 onToggle: {
                     withAnimation(AppMotion.snappy) {
-                        if NSEvent.modifierFlags.contains(.shift) { library.selectRange(to: shot) } else { library.toggle(shot) }
+                        let flags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+                        if flags.contains(.shift) { library.selectRange(to: shot) } else { library.toggle(shot) }
                     }
                 },
                 onCopy: { copy([shot.url]) },
@@ -277,15 +278,6 @@ private struct ScreenshotCard: View {
             }
         }
         .overlay(alignment: .topLeading) { checkmark }
-        // Con varias seleccionadas, el arrastre de AppKit las saca todas; el clic se
-        // reenvia aqui (seleccionar, doble clic para Vista Rapida).
-        .overlay {
-            if let groupDrag {
-                MultiDragSource(entries: groupDrag, onDragStart: onDragStart) { event in
-                    if event.clickCount == 2 { QuickLookPresenter.shared.show(shot.url) } else { onToggle() }
-                }
-            }
-        }
         .shadow(color: .black.opacity(hovering ? 0.22 : 0), radius: 8, y: 4)
         .scaleEffect(hovering && !AppMotion.reduceMotion ? 1.04 : 1)
         .contentShape(shape)
@@ -298,6 +290,18 @@ private struct ScreenshotCard: View {
             let provider = NSItemProvider(object: shot.url as NSURL)
             provider.suggestedName = shot.url.lastPathComponent
             return provider
+        }
+        // Con varias seleccionadas, el arrastre de AppKit las saca todas; el clic se
+        // reenvia aqui (seleccionar, doble clic para Vista Rapida). Entre
+        // `onDrag` y `contextMenu`: dentro de `onDrag`, SwiftUI se quedaba con el
+        // arrastre; fuera de `contextMenu`, el clic derecho no encontraba el menu.
+        .overlay {
+            if let groupDrag {
+                MultiDragSource(entries: groupDrag, onDragStart: onDragStart,
+                                onHover: { inside in withAnimation(AppMotion.snappy) { hovering = inside } }) { event in
+                    if event.clickCount == 2 { QuickLookPresenter.shared.show(shot.url) } else { onToggle() }
+                }
+            }
         }
         .contextMenu {
             Button("Copiar", systemImage: "doc.on.doc", action: onCopy)

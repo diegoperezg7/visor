@@ -113,15 +113,6 @@ struct ItemCard: View {
         }
         .overlay { if let feedback { badge(feedback) } }
         .overlay(alignment: .topLeading) { if selected { SelectionCheck() } }
-        // Con varias seleccionadas, el arrastre de AppKit saca todas; el clic se
-        // reenvia aqui (doble clic, vista previa).
-        .overlay {
-            if group.count > 1 {
-                MultiDragSource(entries: { group.compactMap(store.dragEntry) }, onDragStart: onDragStart) { event in
-                    if event.clickCount == 2 { showPeek = true } else { tap() }
-                }
-            }
-        }
         .shadow(color: .black.opacity(hovering ? 0.22 : 0), radius: 8, y: 4)
         .scaleEffect(hovering && !AppMotion.reduceMotion ? 1.045 : 1)
         .opacity(appeared ? 1 : 0)
@@ -135,6 +126,18 @@ struct ItemCard: View {
             return store.itemProvider(for: item)
         } preview: {
             dragPreview
+        }
+        // Con varias seleccionadas, el arrastre de AppKit saca todas; el clic se
+        // reenvia aqui (doble clic, vista previa). Entre `onDrag` y `contextMenu`:
+        // dentro de `onDrag`, SwiftUI se quedaba con el arrastre y solo salia esta;
+        // fuera de `contextMenu`, el clic derecho no encontraba el menu.
+        .overlay {
+            if group.count > 1 {
+                MultiDragSource(entries: { group.compactMap(store.dragEntry) }, onDragStart: onDragStart,
+                                onHover: { inside in withAnimation(AppMotion.snappy) { hovering = inside } }) { event in
+                    if event.clickCount == 2 { showPeek = true } else { tap() }
+                }
+            }
         }
         .contextMenu { menu }
         // Fuera de los gestos de la tarjeta: dentro, el de arrastrar se queda con el
@@ -387,7 +390,8 @@ struct ItemCard: View {
 
     /// Clic: copia. Con ⌘ marca una; con ⇧, el rango (para arrastrar o copiar varias).
     private func tap() {
-        let flags = NSEvent.modifierFlags
+        // Las teclas del propio clic (el estado global puede ir por detras).
+        let flags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
         if let onSelect, flags.contains(.shift) {
             onSelect(true)
         } else if let onSelect, flags.contains(.command) {

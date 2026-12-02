@@ -147,14 +147,17 @@ final class NotchMetricsTests: XCTestCase {
         }
     }
 
-    /// Un aviso que no cabe a los dos lados sale como isla (antes iba entero a un lado).
-    func testNoticeWithoutRoomOnOneSideBecomesIsland() {
+    /// Mientras haya hueco a algun lado el aviso va en las alas (hacia los lados);
+    /// solo sale como isla, hacia abajo, si la barra esta llena a los dos lados.
+    func testNoticeGoesDownOnlyWithoutRoomOnEitherSide() {
         let meeting = SystemHUD.Kind.meeting(title: "Diario", start: .now)
         XCTAssertNil(HUDActivity.island(for: meeting, leftFree: 400, rightFree: 400))
         XCTAssertNil(HUDActivity.island(for: meeting, leftFree: nil, rightFree: nil))
-        XCTAssertNotNil(HUDActivity.island(for: meeting, leftFree: 400, rightFree: 10))
-        XCTAssertNotNil(HUDActivity.island(for: meeting, leftFree: 60, rightFree: 400))
+        XCTAssertNil(HUDActivity.island(for: meeting, leftFree: 400, rightFree: 10))
+        XCTAssertNil(HUDActivity.island(for: meeting, leftFree: 60, rightFree: 400))
+        XCTAssertNotNil(HUDActivity.island(for: meeting, leftFree: 10, rightFree: 10))
         let message = SystemHUD.Kind.notification(bundleID: "net.whatsapp.WhatsApp", title: "Ana", body: "Hola")
-        XCTAssertEqual(HUDActivity.island(for: message, leftFree: 400, rightFree: 400)?.extra, NotchMetrics.islandExtra)
+        XCTAssertNil(HUDActivity.island(for: message, leftFree: 400, rightFree: 400))
+        XCTAssertEqual(HUDActivity.island(for: message, leftFree: 10, rightFree: 10)?.extra, NotchMetrics.islandExtra)
     }
 }

@@ -36,14 +36,13 @@ struct HUDActivity: View {
     }
 
     /// Avisos que salen como isla (bajo el notch) en vez de en las alas: ancho del
-    /// contenido y alto bajo el notch, o nil si va en las alas. Una notificacion
-    /// siempre; cualquier otro aviso, si a un lado no le cabe lo que pide (los iconos
-    /// de la barra llegan al notch). Antes iba entero al otro lado y se veia descuadrado.
+    /// contenido y alto bajo el notch, o nil si va en las alas. Solo cuando la barra
+    /// no deja hueco a ningun lado: bajar tapa la ventana de debajo, asi que mientras
+    /// quepa en los lados (aunque sea repartido desigual) va en las alas.
     static func island(for kind: SystemHUD.Kind, leftFree: CGFloat?, rightFree: CGFloat?) -> (content: CGFloat, extra: CGFloat)? {
-        if case .notification = kind { return (NotificationIsland.contentWidth(for: kind), NotchMetrics.islandExtra) }
         let desired = side(for: kind)
-        let sides = HUDSides.make(desired: desired, leftFree: leftFree, rightFree: rightFree)
-        guard sides.merged || sides.left < desired || sides.right < desired else { return nil }
+        guard HUDSides.make(desired: desired, leftFree: leftFree, rightFree: rightFree).cramped else { return nil }
+        if case .notification = kind { return (NotificationIsland.contentWidth(for: kind), NotchMetrics.islandExtra) }
         return (desired * 2 - 24, NotchMetrics.islandRowExtra)
     }
 

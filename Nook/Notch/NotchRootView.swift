@@ -30,8 +30,8 @@ struct NotchRootView: View {
         let card = metrics.previewSize(content: preview.map(HUDPreviewCard.contentSize(for:)) ?? .zero)
         // Cada lado crece hasta donde empiezan los menus o los iconos de la barra.
         let free = menuBar.free
-        // Una notificacion, o un aviso que no cabe a los dos lados, no va en las alas:
-        // sale como isla, simetrica y hacia abajo.
+        // Un aviso que no cabe a ningun lado (la barra llena hasta el notch) no va en
+        // las alas: sale como isla, simetrica y hacia abajo.
         let spec = notice.flatMap { HUDActivity.island(for: $0, leftFree: free.left, rightFree: free.right) }
         let island = spec != nil
         let islandSize = metrics.islandSize(content: spec?.content ?? 0, extra: spec?.extra ?? NotchMetrics.islandExtra)

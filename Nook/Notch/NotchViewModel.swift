@@ -48,7 +48,11 @@ final class NotchViewModel {
     }
     /// Tarjetas de la bandeja o del historial elegidas con ⌘clic o ⇧clic: se
     /// arrastran y se copian juntas. Se vacia al cambiar de seccion o al cerrar.
-    var selection: Set<UUID> = []
+    var selection: Set<UUID> = [] {
+        didSet { if selection.isEmpty { selectionAnchor = nil } }
+    }
+    /// Ultima tarjeta marcada: el ⇧clic elige desde ella.
+    @ObservationIgnored private(set) var selectionAnchor: UUID?
     private(set) var openReason: OpenReason = .hover
     var isDropTargeted = false
     /// Raton sobre el notch cerrado, antes de abrirse: se asoma un poco.
@@ -152,8 +156,16 @@ final class NotchViewModel {
         return resume ?? live ?? last ?? notice
     }
 
+    /// ⌘clic: marca o desmarca una.
     func toggleSelection(_ id: UUID) {
         if selection.remove(id) == nil { selection.insert(id) }
+        selectionAnchor = id
+    }
+
+    /// ⇧clic: el rango desde la ultima marcada, en el orden en que se ven (`order`).
+    func extendSelection(to id: UUID, in order: [UUID]) {
+        selection = RangeSelection.extend(selection, anchor: selectionAnchor, to: id, in: order)
+        selectionAnchor = id
     }
 
     /// Escape: primero quita la seleccion (en capturas, la de las capturas); sin

@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Tarjeta de un elemento, con vista previa real (Quick Look). Se arrastra fuera tal
-/// cual; un clic lo copia, ⌘clic (o ⇧clic) la selecciona y un doble clic abre la
+/// cual; un clic lo copia, ⌘clic la selecciona (⇧clic, el rango) y un doble clic abre la
 /// vista previa. Con varias seleccionadas, arrastrar una saca todas. El resto de
 /// acciones, en el menu contextual.
 struct ItemCard: View {
@@ -16,8 +16,9 @@ struct ItemCard: View {
     /// Avisa de que la vista previa grande se abre o se cierra.
     var onPreviewChange: (Bool) -> Void = { _ in }
     var selected = false
-    /// ⌘clic o ⇧clic: la añade o la quita de la seleccion.
-    var onToggleSelection: (() -> Void)?
+    /// ⌘clic (`false`): la marca o la desmarca. ⇧clic (`true`): elige el rango
+    /// desde la ultima marcada.
+    var onSelect: ((_ range: Bool) -> Void)?
     /// Seleccionada junto con otras: todas ellas, que salen juntas al arrastrarla y
     /// al copiarla (clic o Copiar del menu).
     var group: [NotchItem] = []
@@ -384,10 +385,13 @@ struct ItemCard: View {
 
     // MARK: - Acciones
 
-    /// Clic: copia. Con ⌘ o ⇧, selecciona (para arrastrar varias).
+    /// Clic: copia. Con ⌘ marca una; con ⇧, el rango (para arrastrar o copiar varias).
     private func tap() {
-        if let onToggleSelection, !NSEvent.modifierFlags.intersection([.command, .shift]).isEmpty {
-            onToggleSelection()
+        let flags = NSEvent.modifierFlags
+        if let onSelect, flags.contains(.shift) {
+            onSelect(true)
+        } else if let onSelect, flags.contains(.command) {
+            onSelect(false)
         } else {
             copy()
         }

@@ -60,6 +60,34 @@ final class NotchViewModelTests: XCTestCase {
         XCTAssertTrue(model.selection.isEmpty)
     }
 
+    func testShiftClickSelectsTheRangeFromTheLastMarked() {
+        let ids = (0..<6).map { _ in UUID() }
+        let model = makeModel()
+        model.toggleSelection(ids[1])
+        model.extendSelection(to: ids[4], in: ids)
+        XCTAssertEqual(model.selection, Set(ids[1...4]))
+        // Hacia atras, y sumando a lo que ya habia.
+        model.toggleSelection(ids[5])
+        model.extendSelection(to: ids[0], in: ids)
+        XCTAssertEqual(model.selection, Set(ids))
+    }
+
+    func testShiftClickWithoutAnchorSelectsOnlyThatOne() {
+        let ids = (0..<4).map { _ in UUID() }
+        let model = makeModel()
+        model.extendSelection(to: ids[2], in: ids)
+        XCTAssertEqual(model.selection, [ids[2]])
+        // Vaciar la seleccion olvida el ancla.
+        model.selection = []
+        model.extendSelection(to: ids[3], in: ids)
+        XCTAssertEqual(model.selection, [ids[3]])
+    }
+
+    func testRangeIgnoresAnAnchorThatIsNoLongerVisible() {
+        XCTAssertEqual(RangeSelection.extend([], anchor: "oculta", to: "b", in: ["a", "b", "c"]), ["b"])
+        XCTAssertEqual(RangeSelection.extend(["x"], anchor: "c", to: "a", in: ["a", "b", "c"]), ["x", "a", "b", "c"])
+    }
+
     func testClosingRemembersTheTabButNotLiveActivities() {
         let model = makeModel()
         model.open(reason: .hover, tab: .screenshots)

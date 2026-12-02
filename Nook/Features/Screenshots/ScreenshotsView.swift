@@ -88,7 +88,12 @@ struct ScreenshotsView: View {
             ScreenshotCard(
                 shot: shot,
                 selected: library.selection.contains(shot.url),
-                onToggle: { withAnimation(AppMotion.snappy) { library.toggle(shot) } },
+                // Clic marca o desmarca; ⇧clic, el rango desde la ultima marcada.
+                onToggle: {
+                    withAnimation(AppMotion.snappy) {
+                        if NSEvent.modifierFlags.contains(.shift) { library.selectRange(to: shot) } else { library.toggle(shot) }
+                    }
+                },
                 onCopy: { copy([shot.url]) },
                 onTrash: { withAnimation(AppMotion.snappy) { library.trash([shot.url]) } },
                 onDragStart: model.beginDragOut,

@@ -87,7 +87,7 @@ struct ItemStrip: View {
                     onDragStart: model.beginDragOut,
                     onPreviewChange: { model.isPreviewing = $0 },
                     selected: model.selection.contains(item.id),
-                    onToggleSelection: { toggle(item) },
+                    onSelect: { range in select(item, range: range) },
                     group: model.selection.contains(item.id) ? selectedItems : []
                 )
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
@@ -96,8 +96,14 @@ struct ItemStrip: View {
         .frame(height: NotchMetrics.cardRowHeight)
     }
 
-    private func toggle(_ item: NotchItem) {
-        withAnimation(AppMotion.snappy) { model.toggleSelection(item.id) }
+    private func select(_ item: NotchItem, range: Bool) {
+        withAnimation(AppMotion.snappy) {
+            if range {
+                model.extendSelection(to: item.id, in: items.map(\.id))
+            } else {
+                model.toggleSelection(item.id)
+            }
+        }
     }
 
     /// Las seleccionadas que siguen a la vista (el filtro o la busqueda pueden

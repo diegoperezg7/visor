@@ -34,6 +34,25 @@ final class DragEntryTests: XCTestCase {
         XCTAssertLessThan(size.height, size.width)
     }
 
+    /// Lo que la capa de arrastre entrega al sistema: un elemento por tarjeta, con su
+    /// contenido (archivo o texto) y su imagen, en abanico desde el cursor.
+    func testMultiDragHandsOneItemPerEntry() {
+        let entries = [
+            DragEntry.file(URL(fileURLWithPath: "/tmp/a.pdf")),
+            DragEntry.file(URL(fileURLWithPath: "/tmp/b.png"), preview: NSImage(size: CGSize(width: 320, height: 200))),
+            DragEntry.text("hola"),
+        ]
+        let items = MultiDragSource.DragView.draggingItems(entries, at: CGPoint(x: 100, y: 100))
+        XCTAssertEqual(items.count, 3)
+        XCTAssertEqual((items[0].item as? NSURL)?.lastPathComponent, "a.pdf")
+        XCTAssertEqual((items[1].item as? NSURL)?.lastPathComponent, "b.png")
+        XCTAssertEqual(items[2].item as? NSString, "hola")
+        XCTAssertEqual(items[0].draggingFrame, CGRect(x: 76, y: 76, width: 48, height: 48))
+        XCTAssertEqual(items[1].draggingFrame, CGRect(x: 58, y: 64, width: 96, height: 60))
+        XCTAssertEqual(items[2].draggingFrame.origin, CGPoint(x: 88, y: 64))
+        XCTAssertTrue(MultiDragSource.DragView.draggingItems([], at: .zero).isEmpty)
+    }
+
     func testCachedThumbnailIsNilUntilGenerated() {
         XCTAssertNil(Thumbnails.cached(for: URL(fileURLWithPath: "/tmp/\(UUID().uuidString).png"), size: CGSize(width: 320, height: 200)))
     }

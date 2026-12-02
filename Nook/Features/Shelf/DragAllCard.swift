@@ -193,18 +193,23 @@ struct MultiDragSource: NSViewRepresentable {
         override func mouseDragged(with event: NSEvent) {
             guard let down = downEvent else { return }
             downEvent = nil
-            let entries = entries()
-            guard !entries.isEmpty else { return }
-            let start = convert(down.locationInWindow, from: nil)
-            let items = entries.enumerated().map { index, entry -> NSDraggingItem in
+            let items = Self.draggingItems(entries(), at: convert(down.locationInWindow, from: nil))
+            guard !items.isEmpty else { return }
+            onDragStart()
+            beginDraggingSession(with: items, event: down, source: self)
+        }
+
+        /// Un elemento por entrada, centrado en el cursor y en abanico (6 pt cada uno,
+        /// hasta cinco) para que se vea que son varios.
+        static func draggingItems(_ entries: [DragEntry], at start: CGPoint) -> [NSDraggingItem] {
+            entries.enumerated().map { index, entry in
                 let item = NSDraggingItem(pasteboardWriter: entry.writer)
                 let offset = CGFloat(min(index, 4)) * 6
                 let size = entry.size
-                item.setDraggingFrame(NSRect(x: start.x - size.width / 2 + offset, y: start.y - size.height / 2 - offset, width: size.width, height: size.height), contents: entry.icon)
+                item.setDraggingFrame(NSRect(x: start.x - size.width / 2 + offset, y: start.y - size.height / 2 - offset,
+                                             width: size.width, height: size.height), contents: entry.icon)
                 return item
             }
-            onDragStart()
-            beginDraggingSession(with: items, event: down, source: self)
         }
 
         func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {

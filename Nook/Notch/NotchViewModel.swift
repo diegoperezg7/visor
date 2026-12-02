@@ -156,6 +156,10 @@ final class NotchViewModel {
         return resume ?? live ?? last ?? notice
     }
 
+    /// Donde se quedo la fila de cada seccion: al reabrir el panel (que la deshace
+    /// al cerrarse) se vuelve ahi.
+    @ObservationIgnored var scrollMemory: [Tab: AnyHashable] = [:]
+
     /// Cada incremento pide seleccionar todo (⌘A) o copiar lo seleccionado (⌘C) en
     /// la seccion abierta; lo atienden la bandeja, el historial y las capturas.
     private(set) var selectAllRequest = 0

@@ -91,7 +91,8 @@ struct ScreenshotsView: View {
     // MARK: - Tira
 
     private var strip: some View {
-        Carousel(data: library.shots) { _, shot in
+        Carousel(data: library.shots, savedPosition: model.scrollMemory[.screenshots],
+                 onScroll: { model.scrollMemory[.screenshots] = $0 }) { _, shot in
             ScreenshotCard(
                 shot: shot,
                 selected: library.selection.contains(shot.url),

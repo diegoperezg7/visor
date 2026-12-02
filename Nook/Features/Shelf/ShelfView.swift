@@ -82,7 +82,8 @@ struct ItemStrip: View {
     }
 
     var body: some View {
-        Carousel(data: entries) { index, entry in
+        let tab = model.tab
+        Carousel(data: entries, savedPosition: model.scrollMemory[tab], onScroll: { model.scrollMemory[tab] = $0 }) { index, entry in
             switch entry {
             case .all:
                 let selected = selectedItems

@@ -282,8 +282,14 @@ struct ItemCard: View {
             }
         }
         Divider()
-        Button("Eliminar", systemImage: "trash", role: .destructive) {
-            withAnimation(AppMotion.snappy) { store.delete(item) }
+        if group.count > 1 {
+            Button("Eliminar \(group.count) elementos", systemImage: "trash", role: .destructive) {
+                withAnimation(AppMotion.snappy) { store.delete(group) }
+            }
+        } else {
+            Button("Eliminar", systemImage: "trash", role: .destructive) {
+                withAnimation(AppMotion.snappy) { store.delete(item) }
+            }
         }
     }
 

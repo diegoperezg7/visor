@@ -68,6 +68,23 @@ final class ItemStoreTests: XCTestCase {
         XCTAssertEqual(pasteboard.pasteboardItems?.compactMap { $0.string(forType: .string) }, ["nota"])
     }
 
+    /// Borrar varios seleccionados: se van ellos y sus archivos; el resto se queda.
+    func testDeletingSeveralRemovesThemAndTheirFiles() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let ids = (0..<3).map { _ in UUID() }
+        for id in ids {
+            let folder = directory.appendingPathComponent(id.uuidString, isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data("x".utf8).write(to: folder.appendingPathComponent("f.txt"))
+            store.addShelfFile(StagedFile(id: id, name: "f.txt", relativePath: "\(id.uuidString)/f.txt"))
+        }
+        let shelf = try items(.shelf)
+        store.delete(shelf.filter { $0.id != ids[1] })
+        XCTAssertEqual(try items(.shelf).map(\.id), [ids[1]])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.appendingPathComponent(ids[0].uuidString).path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: directory.appendingPathComponent(ids[1].uuidString).path))
+    }
+
     func testBlankTextIsIgnored() throws {
         store.captureText("   \n")
         XCTAssertTrue(try items(.clipboard).isEmpty)

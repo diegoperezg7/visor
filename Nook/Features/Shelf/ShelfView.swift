@@ -120,6 +120,11 @@ struct ItemStrip: View {
             withAnimation(AppMotion.snappy) { model.selection = Set(items.map(\.id)) }
         }
         .onChange(of: model.copyRequest) { copySelection() }
+        // Lo que se borra o deja de verse sale de la seleccion.
+        .onChange(of: items.map(\.id)) { _, ids in
+            let visible = model.selection.intersection(ids)
+            if visible != model.selection { model.selection = visible }
+        }
     }
 
     /// ⌘C: copia las seleccionadas, como pulsar una de ellas.

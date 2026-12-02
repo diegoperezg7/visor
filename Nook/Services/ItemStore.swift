@@ -177,6 +177,12 @@ final class ItemStore {
         save()
     }
 
+    /// Borra varios de una vez (los seleccionados), con sus archivos.
+    func delete(_ items: [NotchItem]) {
+        items.forEach(removeFilesAndDelete)
+        save()
+    }
+
     func togglePin(_ item: NotchItem) {
         item.isPinned.toggle()
         save()

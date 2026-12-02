@@ -71,6 +71,16 @@
         }
       }
     },
+    "%lld elementos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items"
+          }
+        }
+      }
+    },
     "%lld h": {
       "localizations": {
         "en": {
@@ -102,6 +112,16 @@
       }
     },
     "%lld seleccionadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld selected"
+          }
+        }
+      }
+    },
+    "%lld seleccionados": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -182,6 +202,16 @@
       }
     },
     "1 seleccionada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 selected"
+          }
+        }
+      }
+    },
+    "1 seleccionado": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -801,12 +831,32 @@
         }
       }
     },
+    "Arrastra para sacar las tarjetas seleccionadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to take out the selected cards"
+          }
+        }
+      }
+    },
     "Arrastra para sacar todos los archivos de la bandeja": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Drag to take every file out of the shelf"
+          }
+        }
+      }
+    },
+    "Arrastra para sacarlos todos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to take them all out"
           }
         }
       }
@@ -827,6 +877,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Drag all"
+          }
+        }
+      }
+    },
+    "Arrástralos juntos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag them together"
           }
         }
       }
@@ -2057,6 +2117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete"
+          }
+        }
+      }
+    },
+    "Eliminar %lld elementos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %lld items"
           }
         }
       }

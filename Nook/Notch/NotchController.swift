@@ -289,6 +289,18 @@ final class NotchController {
         return nil
     }
 
+    /// Seccion del aviso visible: la reunion a punto de empezar, al calendario
+    /// (Unirse); el aviso de un agente o del uso, a sus tarjetas; el del correo, al
+    /// correo.
+    private var noticeTab: NotchViewModel.Tab? {
+        if case .meeting = hud.ambient { return .calendar }
+        switch hud.current {
+        case .agent, .usage: return .agents
+        case .mail: return .mail
+        default: return nil
+        }
+    }
+
     /// Un respiro (100 ms por defecto, configurable) evita abrir al cruzar el notch
     /// de paso hacia un menu y deja ver como se asoma.
     private func scheduleOpen() {
@@ -299,32 +311,14 @@ final class NotchController {
             // Ya abierto (al entrar un arrastre se abre la bandeja al momento): no se
             // cambia de seccion, o el archivo acabaria sobre la musica o el correo.
             guard !self.model.isOpen else { return }
-            if self.model.closedHotRect.contains(NSEvent.mouseLocation) {
-                if NSEvent.pressedMouseButtons & 1 != 0 {
-                    // Con un arrastre en curso, a la bandeja: es donde se suelta.
-                    self.model.open(reason: .hover, tab: .shelf)
-                } else if let tab = self.model.resumeTab {
-                    // Se volvio tras arrastrar algo fuera: a la misma seccion.
-                    self.model.resumeTab = nil
-                    self.model.open(reason: .hover, tab: tab)
-                } else if case .meeting = self.hud.ambient {
-                    // Con una reunion a punto de empezar se abre en el calendario (Unirse).
-                    self.model.open(reason: .hover, tab: .calendar)
-                } else if case .agent = self.hud.current {
-                    // Con el aviso de un agente, a sus tarjetas (un clic y a su terminal).
-                    self.model.open(reason: .hover, tab: .agents)
-                } else if case .usage = self.hud.current {
-                    self.model.open(reason: .hover, tab: .agents)
-                } else if case .mail = self.hud.current {
-                    self.model.open(reason: .hover, tab: .mail)
-                } else if let live = self.liveTab {
-                    // Con algo en marcha, su vista ampliada, como al mantener pulsada
-                    // la isla del iPhone o al pulsar una Live Activity en la barra del Mac.
-                    self.model.open(reason: .hover, tab: live)
-                } else {
-                    self.model.open(reason: .hover)
-                }
-            }
+            guard self.model.closedHotRect.contains(NSEvent.mouseLocation) else { return }
+            let resume = self.model.resumeTab
+            self.model.resumeTab = nil
+            let tab = NotchViewModel.hoverTab(
+                dragging: NSEvent.pressedMouseButtons & 1 != 0,
+                resume: resume, live: self.liveTab, last: self.model.lastTab, notice: self.noticeTab
+            )
+            self.model.open(reason: .hover, tab: tab)
         }
         pendingOpen = work
         DispatchQueue.main.asyncAfter(deadline: .now() + UserDefaults.standard.double(forKey: SettingsKey.openDelay), execute: work)

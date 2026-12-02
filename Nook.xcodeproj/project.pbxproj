@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		003C6E4DB629ABB0FBE9BCBD /* NotchPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85211BF4348740C571E070F0 /* NotchPanel.swift */; };
 		011D05FA92FAB0B3DF44A21B /* TextTransformTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 478C3AF4A455D260F177913B /* TextTransformTests.swift */; };
+		048B67DECCB833E825147399 /* NotchViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98F89F62FD9A75CDA9F0097E /* NotchViewModelTests.swift */; };
 		04EAAD5D4D361333BF65FB34 /* ScreenshotLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9526444630A27DAF2E64ACBC /* ScreenshotLibraryTests.swift */; };
 		057A11D2B97C4D3DD5925376 /* ShakeDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22E3C14231B92AD684A7FA07 /* ShakeDetectorTests.swift */; };
 		057E94EBFC1DCDF8E7C53CF5 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2988C736CCAF8A9213C411B /* AppSettings.swift */; };
@@ -189,6 +190,7 @@
 		8E0BB6FE9458ACA72F8C437F /* FileImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileImporter.swift; sourceTree = "<group>"; };
 		9526444630A27DAF2E64ACBC /* ScreenshotLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotLibraryTests.swift; sourceTree = "<group>"; };
 		97A2195822D463D4D4887F5B /* SelectionActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionActions.swift; sourceTree = "<group>"; };
+		98F89F62FD9A75CDA9F0097E /* NotchViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchViewModelTests.swift; sourceTree = "<group>"; };
 		9ED0324EB54CC305C7C511CA /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A0796269F03450FB486C23A5 /* AgeTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgeTextTests.swift; sourceTree = "<group>"; };
 		A2988C736CCAF8A9213C411B /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
@@ -476,6 +478,7 @@
 				C16CEFF310C97BABADCF9DE3 /* MIMETests.swift */,
 				478C6C3C60ADFB75459EDF0A /* NotchMetricsTests.swift */,
 				372277FE9D68E2613227D211 /* NotchShapeTests.swift */,
+				98F89F62FD9A75CDA9F0097E /* NotchViewModelTests.swift */,
 				476E544184CB59C0873293A9 /* NotificationBannersTests.swift */,
 				6FB19E6110AF66A80F95871F /* NotificationFeedTests.swift */,
 				AA44ABB2EFDDE8F0C5976A9D /* PersistenceTests.swift */,
@@ -738,6 +741,7 @@
 				ABC869176F78B2F821A436C3 /* MeetingControlsTests.swift in Sources */,
 				91E63B6C2E92DBE904D8ECEE /* NotchMetricsTests.swift in Sources */,
 				D0F7052631AED709E2A4ED65 /* NotchShapeTests.swift in Sources */,
+				048B67DECCB833E825147399 /* NotchViewModelTests.swift in Sources */,
 				7F6EAAE12F6FD4D7D64DCEC2 /* NotificationBannersTests.swift in Sources */,
 				7CB28036B514752A4B5C5CBF /* NotificationFeedTests.swift in Sources */,
 				B9E8F16B26A03558C22E7F58 /* PersistenceTests.swift in Sources */,

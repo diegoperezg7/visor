@@ -100,6 +100,7 @@ final class NotchViewModel {
 
     func close() {
         guard isOpen else { return }
+        if tab != .call, tab != .music { lastTab = tab }
         closeToken += 1
         let token = closeToken
         isOpen = false
@@ -130,6 +131,20 @@ final class NotchViewModel {
     /// Seccion desde la que se arrastro algo fuera: al volver con el raton se abre
     /// ahi, no en la de lo que este sonando o del ultimo aviso.
     @ObservationIgnored var resumeTab: Tab?
+    /// Ultima seccion en la que estuvo el panel al cerrarse (sin contar la llamada ni
+    /// la musica, que se abren solas mientras duran): al volver se abre ahi.
+    @ObservationIgnored private(set) var lastTab: Tab?
+
+    /// Seccion al abrir con el raton; nil deja la que hay. Por orden:
+    /// - con un arrastre en curso, la bandeja, que es donde se suelta;
+    /// - si se arrastro algo fuera, la seccion de la que salio;
+    /// - con una llamada o musica en marcha, su seccion;
+    /// - la ultima en la que estuvo el panel;
+    /// - y solo si aun no hubo ninguna, la del aviso visible (agente, correo, reunion).
+    static func hoverTab(dragging: Bool, resume: Tab?, live: Tab?, last: Tab?, notice: Tab?) -> Tab? {
+        if dragging { return .shelf }
+        return resume ?? live ?? last ?? notice
+    }
 
     func beginDragOut() {
         isDraggingOut = true

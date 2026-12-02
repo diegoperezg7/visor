@@ -16,7 +16,10 @@ enum Thumbnails {
         cache.object(forKey: key(url, size))
     }
 
-    static func image(for url: URL, size: CGSize = CGSize(width: 160, height: 120)) async -> NSImage {
+    /// La de las tarjetas de la bandeja y del historial.
+    static let cardSize = CGSize(width: 160, height: 120)
+
+    static func image(for url: URL, size: CGSize = cardSize) async -> NSImage {
         let key = key(url, size)
         if let cached = cache.object(forKey: key) { return cached }
 

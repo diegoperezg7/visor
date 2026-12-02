@@ -44,7 +44,7 @@ struct ShelfView: View {
     private var dragAll: ItemStrip.DragAll? {
         guard fileCount >= 2 else { return nil }
         return ItemStrip.DragAll(caption: String(localized: "\(fileCount) archivos")) { [store] in
-            store.shelfFileURLs().map(DragEntry.file)
+            store.shelfFileURLs().map(DragEntry.cardFile)
         }
     }
 }

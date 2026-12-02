@@ -343,7 +343,7 @@ final class ItemStore {
         case .text:
             return item.text.map(DragEntry.text)
         case .image, .file:
-            return fileURL(for: item).map(DragEntry.file)
+            return fileURL(for: item).map(DragEntry.cardFile)
         }
     }
 

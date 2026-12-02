@@ -103,6 +103,11 @@ struct DragEntry {
         DragEntry(writer: url as NSURL, icon: NSWorkspace.shared.icon(forFile: url.path))
     }
 
+    /// Un archivo de la bandeja o del historial, con la miniatura de su tarjeta.
+    static func cardFile(_ url: URL) -> DragEntry {
+        file(url, preview: Thumbnails.cached(for: url, size: Thumbnails.cardSize))
+    }
+
     /// Con la miniatura si ya esta hecha; si no (una captura que aun no se ha visto
     /// en la fila), el icono del archivo.
     static func file(_ url: URL, preview: NSImage?) -> DragEntry {

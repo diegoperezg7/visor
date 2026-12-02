@@ -114,7 +114,14 @@ struct NotchMetrics: Equatable {
     }
 
     /// Zona que abre el panel al pasar el raton.
-    var closedHotRect: CGRect { closedWindowFrame }
+    var closedHotRect: CGRect { Self.reachingTop(closedWindowFrame) }
+
+    /// Con el cursor pegado arriba, `NSEvent.mouseLocation.y` es justo `maxY` y
+    /// `CGRect.contains` deja fuera ese borde: al subir el raton de golpe el notch no
+    /// se enteraba. Las zonas pegadas arriba suben un punto para incluirlo.
+    static func reachingTop(_ rect: CGRect) -> CGRect {
+        CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height + 1)
+    }
 
     /// Forma del notch cerrado con un aviso: crece `sides.left` a la izquierda y
     /// `sides.right` a la derecha con el notch fisico en su sitio (como el `shift`

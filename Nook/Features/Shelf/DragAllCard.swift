@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Primera tarjeta de la bandeja cuando hay varios archivos: al arrastrarla salen
 /// todos a la vez (a un correo, un chat o una carpeta).
@@ -37,44 +38,88 @@ struct DragAllCard: View {
     }
 }
 
+/// Lo que viaja en un arrastre de varios: el contenido y su icono.
+struct DragEntry {
+    let writer: NSPasteboardWriting
+    let icon: NSImage
+
+    static func file(_ url: URL) -> DragEntry {
+        DragEntry(writer: url as NSURL, icon: NSWorkspace.shared.icon(forFile: url.path))
+    }
+
+    static func text(_ text: String) -> DragEntry {
+        DragEntry(writer: text as NSString, icon: NSWorkspace.shared.icon(for: .plainText))
+    }
+}
+
 /// SwiftUI solo arrastra un elemento por gesto: esta vista empieza una sesion de
-/// arrastre de AppKit con un elemento por archivo.
-private struct MultiDragSource: NSViewRepresentable {
-    let urls: () -> [URL]
+/// arrastre de AppKit con un elemento por archivo o texto.
+///
+/// Encima de una tarjeta se queda con el clic izquierdo, asi que lo devuelve en
+/// `onClick` (con su numero de clics); el clic derecho o con Control la atraviesa y
+/// llega al menu contextual de la tarjeta.
+struct MultiDragSource: NSViewRepresentable {
+    let entries: () -> [DragEntry]
     let onDragStart: () -> Void
+    var onClick: ((NSEvent) -> Void)?
+
+    init(urls: @escaping () -> [URL], onDragStart: @escaping () -> Void) {
+        entries = { urls().map(DragEntry.file) }
+        self.onDragStart = onDragStart
+    }
+
+    init(entries: @escaping () -> [DragEntry], onDragStart: @escaping () -> Void, onClick: ((NSEvent) -> Void)? = nil) {
+        self.entries = entries
+        self.onDragStart = onDragStart
+        self.onClick = onClick
+    }
 
     func makeNSView(context: Context) -> DragView {
         let view = DragView()
-        view.urls = urls
-        view.onDragStart = onDragStart
+        updateNSView(view, context: context)
         return view
     }
 
     func updateNSView(_ view: DragView, context: Context) {
-        view.urls = urls
+        view.entries = entries
         view.onDragStart = onDragStart
+        view.onClick = onClick
     }
 
     final class DragView: NSView, NSDraggingSource {
-        var urls: () -> [URL] = { [] }
+        var entries: () -> [DragEntry] = { [] }
         var onDragStart: () -> Void = {}
+        var onClick: ((NSEvent) -> Void)?
         private var downEvent: NSEvent?
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            if let event = NSApp.currentEvent,
+               event.type == .rightMouseDown || event.modifierFlags.contains(.control) {
+                return nil
+            }
+            return super.hitTest(point)
+        }
+
         override func mouseDown(with event: NSEvent) { downEvent = event }
+
+        override func mouseUp(with event: NSEvent) {
+            guard downEvent != nil else { return }
+            downEvent = nil
+            onClick?(event)
+        }
 
         override func mouseDragged(with event: NSEvent) {
             guard let down = downEvent else { return }
             downEvent = nil
-            let files = urls()
-            guard !files.isEmpty else { return }
+            let entries = entries()
+            guard !entries.isEmpty else { return }
             let start = convert(down.locationInWindow, from: nil)
-            let items = files.enumerated().map { index, url -> NSDraggingItem in
-                let item = NSDraggingItem(pasteboardWriter: url as NSURL)
-                let icon = NSWorkspace.shared.icon(forFile: url.path)
+            let items = entries.enumerated().map { index, entry -> NSDraggingItem in
+                let item = NSDraggingItem(pasteboardWriter: entry.writer)
                 let offset = CGFloat(min(index, 4)) * 6
-                item.setDraggingFrame(NSRect(x: start.x - 24 + offset, y: start.y - 24 - offset, width: 48, height: 48), contents: icon)
+                item.setDraggingFrame(NSRect(x: start.x - 24 + offset, y: start.y - 24 - offset, width: 48, height: 48), contents: entry.icon)
                 return item
             }
             onDragStart()

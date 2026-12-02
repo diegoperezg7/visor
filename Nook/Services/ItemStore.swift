@@ -298,6 +298,16 @@ final class ItemStore {
         }
     }
 
+    /// Lo que viaja al arrastrar varios elementos a la vez.
+    func dragEntry(for item: NotchItem) -> DragEntry? {
+        switch item.kind {
+        case .text:
+            return item.text.map(DragEntry.text)
+        case .image, .file:
+            return fileURL(for: item).map(DragEntry.file)
+        }
+    }
+
     // MARK: - Internos
 
     nonisolated static func pngData(_ data: Data) -> Data? {

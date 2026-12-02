@@ -91,7 +91,9 @@ struct ScreenshotsView: View {
                 onToggle: { withAnimation(AppMotion.snappy) { library.toggle(shot) } },
                 onCopy: { copy([shot.url]) },
                 onTrash: { withAnimation(AppMotion.snappy) { library.trash([shot.url]) } },
-                onDragStart: model.beginDragOut
+                onDragStart: model.beginDragOut,
+                groupDrag: library.selection.contains(shot.url) && library.selection.count > 1
+                    ? { library.selectedShots.map { DragEntry.file($0.url) } } : nil
             )
             .transition(.scale(scale: 0.85).combined(with: .opacity))
         }
@@ -206,7 +208,8 @@ private struct ToolbarSurface: ViewModifier {
 }
 
 /// Tarjeta de una captura: la imagen y cuando se hizo. Un clic la selecciona, doble
-/// clic la abre con Vista Rapida y se puede arrastrar a cualquier app.
+/// clic la abre con Vista Rapida y se puede arrastrar a cualquier app; si esta
+/// seleccionada junto con otras, salen todas.
 private struct ScreenshotCard: View {
     let shot: ScreenshotLibrary.Shot
     let selected: Bool
@@ -214,6 +217,7 @@ private struct ScreenshotCard: View {
     let onCopy: () -> Void
     let onTrash: () -> Void
     let onDragStart: () -> Void
+    var groupDrag: (() -> [DragEntry])?
 
     @State private var hovering = false
     @State private var thumbnail: NSImage?
@@ -266,6 +270,15 @@ private struct ScreenshotCard: View {
             }
         }
         .overlay(alignment: .topLeading) { checkmark }
+        // Con varias seleccionadas, el arrastre de AppKit las saca todas; el clic se
+        // reenvia aqui (seleccionar, doble clic para Vista Rapida).
+        .overlay {
+            if let groupDrag {
+                MultiDragSource(entries: groupDrag, onDragStart: onDragStart) { event in
+                    if event.clickCount == 2 { QuickLookPresenter.shared.show(shot.url) } else { onToggle() }
+                }
+            }
+        }
         .shadow(color: .black.opacity(hovering ? 0.22 : 0), radius: 8, y: 4)
         .scaleEffect(hovering && !AppMotion.reduceMotion ? 1.04 : 1)
         .contentShape(shape)

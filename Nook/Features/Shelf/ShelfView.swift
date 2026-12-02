@@ -50,6 +50,8 @@ struct ItemStrip: View {
     var dragAll: Int?
     /// Tarjeta elegida con el teclado (portapapeles).
     var highlightedID: UUID?
+    /// Elegidas con ⌘clic para arrastrarlas juntas. Un clic normal (copiar) la vacia.
+    @State private var selection: Set<UUID> = []
 
     private enum Entry: Identifiable {
         case all(Int)
@@ -77,14 +79,32 @@ struct ItemStrip: View {
                 ItemCard(
                     item: item, store: store, index: index,
                     highlighted: item.id == highlightedID,
-                    onCopied: model.didCopy,
+                    onCopied: {
+                        withAnimation(AppMotion.snappy) { selection.removeAll() }
+                        model.didCopy()
+                    },
                     onDragStart: model.beginDragOut,
-                    onPreviewChange: { model.isPreviewing = $0 }
+                    onPreviewChange: { model.isPreviewing = $0 },
+                    selected: selection.contains(item.id),
+                    onToggleSelection: { toggle(item) },
+                    groupDrag: selection.contains(item.id) && selectedItems.count > 1 ? { selectedItems.compactMap(store.dragEntry) } : nil
                 )
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
             }
         }
         .frame(height: NotchMetrics.cardRowHeight)
+    }
+
+    private func toggle(_ item: NotchItem) {
+        withAnimation(AppMotion.snappy) {
+            if selection.remove(item.id) == nil { selection.insert(item.id) }
+        }
+    }
+
+    /// Las seleccionadas que siguen a la vista (el filtro o la busqueda pueden
+    /// ocultar alguna), en su orden.
+    private var selectedItems: [NotchItem] {
+        items.filter { selection.contains($0.id) }
     }
 }
 

@@ -223,10 +223,10 @@ final class NotchController {
         guard !model.isCollapsing, hud.isActionable, let notice = hud.current ?? hud.ambient else { return model.closedHotRect }
         let free = menuBar.free
         if let island = HUDActivity.island(for: notice, leftFree: free.left, rightFree: free.right) {
-            return model.metrics.islandRect(content: island.content, extra: island.extra)
+            return NotchMetrics.reachingTop(model.metrics.islandRect(content: island.content, extra: island.extra))
         }
         let sides = HUDSides.make(desired: HUDActivity.side(for: notice), leftFree: free.left, rightFree: free.right)
-        return model.metrics.closedNoticeRect(sides: sides)
+        return NotchMetrics.reachingTop(model.metrics.closedNoticeRect(sides: sides))
     }
 
     /// Al salir o irse un aviso (o su tarjeta) la zona que acepta raton cambia: se
@@ -296,9 +296,19 @@ final class NotchController {
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
             self.pendingOpen = nil
+            // Ya abierto (al entrar un arrastre se abre la bandeja al momento): no se
+            // cambia de seccion, o el archivo acabaria sobre la musica o el correo.
+            guard !self.model.isOpen else { return }
             if self.model.closedHotRect.contains(NSEvent.mouseLocation) {
-                // Con una reunion a punto de empezar se abre en el calendario (Unirse).
-                if case .meeting = self.hud.ambient {
+                if NSEvent.pressedMouseButtons & 1 != 0 {
+                    // Con un arrastre en curso, a la bandeja: es donde se suelta.
+                    self.model.open(reason: .hover, tab: .shelf)
+                } else if let tab = self.model.resumeTab {
+                    // Se volvio tras arrastrar algo fuera: a la misma seccion.
+                    self.model.resumeTab = nil
+                    self.model.open(reason: .hover, tab: tab)
+                } else if case .meeting = self.hud.ambient {
+                    // Con una reunion a punto de empezar se abre en el calendario (Unirse).
                     self.model.open(reason: .hover, tab: .calendar)
                 } else if case .agent = self.hud.current {
                     // Con el aviso de un agente, a sus tarjetas (un clic y a su terminal).

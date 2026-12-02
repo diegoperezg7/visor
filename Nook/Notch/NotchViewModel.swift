@@ -127,8 +127,13 @@ final class NotchViewModel {
         }
     }
 
+    /// Seccion desde la que se arrastro algo fuera: al volver con el raton se abre
+    /// ahi, no en la de lo que este sonando o del ultimo aviso.
+    @ObservationIgnored var resumeTab: Tab?
+
     func beginDragOut() {
         isDraggingOut = true
+        resumeTab = tab
         onDragOutStarted?()
     }
 

@@ -2,8 +2,9 @@ import AppKit
 import SwiftUI
 
 /// Tarjeta de un elemento, con vista previa real (Quick Look). Se arrastra fuera tal
-/// cual; un clic lo copia y un doble clic abre la vista previa. El resto de acciones,
-/// en el menu contextual.
+/// cual; un clic lo copia, ⌘clic (o ⇧clic) la selecciona y un doble clic abre la
+/// vista previa. Con varias seleccionadas, arrastrar una saca todas. El resto de
+/// acciones, en el menu contextual.
 struct ItemCard: View {
     let item: NotchItem
     let store: ItemStore
@@ -14,6 +15,11 @@ struct ItemCard: View {
     var onDragStart: () -> Void = {}
     /// Avisa de que la vista previa grande se abre o se cierra.
     var onPreviewChange: (Bool) -> Void = { _ in }
+    var selected = false
+    /// ⌘clic o ⇧clic: la añade o la quita de la seleccion.
+    var onToggleSelection: (() -> Void)?
+    /// Seleccionada junto con otras: lo que sale al arrastrarla (todas).
+    var groupDrag: (() -> [DragEntry])?
 
     @State private var hovering = false
     @State private var appeared = false
@@ -61,21 +67,6 @@ struct ItemCard: View {
                 .frame(width: Self.size.width - 12, height: Self.previewHeight)
                 .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay(alignment: .bottomTrailing) { typeBadge }
-                .overlay {
-                    if hovering {
-                        Button { showPeek = true } label: {
-                            Image(systemName: "eye.fill")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(AppColors.textPrimary)
-                                .frame(width: 30, height: 30)
-                                .liquidGlass(in: Circle(), interactive: true)
-                                .contentShape(Circle())
-                        }
-                        .buttonStyle(.plain)
-                        .help(Text("Vista previa"))
-                        .transition(.scale(scale: 0.6).combined(with: .opacity))
-                    }
-                }
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
@@ -102,9 +93,9 @@ struct ItemCard: View {
         .frame(width: Self.size.width, height: Self.size.height, alignment: .top)
         .liquidGlass(in: RoundedRectangle(cornerRadius: Self.corner, style: .continuous))
         .overlay {
-            if hovering || highlighted {
+            if hovering || highlighted || selected {
                 RoundedRectangle(cornerRadius: Self.corner, style: .continuous)
-                    .strokeBorder(AppColors.accent, lineWidth: 1.5)
+                    .strokeBorder(AppColors.accent, lineWidth: selected ? 2 : 1.5)
             }
         }
         .overlay(alignment: .topLeading) {
@@ -119,13 +110,23 @@ struct ItemCard: View {
             }
         }
         .overlay { if let feedback { badge(feedback) } }
+        .overlay(alignment: .topLeading) { if selected { SelectionCheck() } }
+        // Con varias seleccionadas, el arrastre de AppKit saca todas; el clic se
+        // reenvia aqui (doble clic, vista previa).
+        .overlay {
+            if let groupDrag {
+                MultiDragSource(entries: groupDrag, onDragStart: onDragStart) { event in
+                    if event.clickCount == 2 { showPeek = true } else { tap() }
+                }
+            }
+        }
         .shadow(color: .black.opacity(hovering ? 0.22 : 0), radius: 8, y: 4)
         .scaleEffect(hovering && !AppMotion.reduceMotion ? 1.045 : 1)
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared || AppMotion.reduceMotion ? 0 : 8)
         .contentShape(RoundedRectangle(cornerRadius: Self.corner, style: .continuous))
         .onHover { inside in withAnimation(AppMotion.snappy) { hovering = inside } }
-        .onTapGesture(perform: copy)
+        .onTapGesture(perform: tap)
         .simultaneousGesture(TapGesture(count: 2).onEnded { showPeek = true })
         .onDrag {
             onDragStart()
@@ -151,6 +152,24 @@ struct ItemCard: View {
                 .offset(x: hoverOffset, y: -hoverOffset)
                 .help(Text("Eliminar"))
                 .transition(.scale(scale: 0.5).combined(with: .opacity))
+                .onHover { if $0 { hovering = true } }
+            }
+        }
+        // Ver, en una esquina: en el centro se quedaba con el clic que copia.
+        .overlay(alignment: .topTrailing) {
+            if hovering {
+                Button { showPeek = true } label: {
+                    Image(systemName: "eye.fill")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(AppColors.textPrimary)
+                        .frame(width: 24, height: 24)
+                        .liquidGlass(in: Circle(), interactive: true)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .padding(10)
+                .help(Text("Vista previa"))
+                .transition(.scale(scale: 0.6).combined(with: .opacity))
                 .onHover { if $0 { hovering = true } }
             }
         }
@@ -360,6 +379,15 @@ struct ItemCard: View {
 
     // MARK: - Acciones
 
+    /// Clic: copia. Con ⌘ o ⇧, selecciona (para arrastrar varias).
+    private func tap() {
+        if let onToggleSelection, !NSEvent.modifierFlags.intersection([.command, .shift]).isEmpty {
+            onToggleSelection()
+        } else {
+            copy()
+        }
+    }
+
     private func copy() {
         store.copyToPasteboard(item)
         show(.copied) { onCopied() }
@@ -450,5 +478,19 @@ enum AppIcons {
     static func name(for bundleID: String?) -> String? {
         guard let bundleID, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return nil }
         return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
+    }
+}
+
+/// Marca de una tarjeta seleccionada.
+struct SelectionCheck: View {
+    var body: some View {
+        Image(systemName: "checkmark")
+            .font(.system(size: 9, weight: .bold))
+            .foregroundStyle(AppColors.onAccent)
+            .frame(width: 20, height: 20)
+            .background(Circle().fill(AppColors.accent))
+            .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+            .padding(10)
+            .transition(.scale(scale: 0.5).combined(with: .opacity))
     }
 }

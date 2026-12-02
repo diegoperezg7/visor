@@ -78,6 +78,16 @@ final class NotchMetricsTests: XCTestCase {
         XCTAssertFalse(metrics.closedHotRect.contains(CGPoint(x: 735, y: frame.maxY - 2)))
     }
 
+    /// Con el cursor pegado arriba, mouseLocation.y es justo maxY: tiene que contar
+    /// como dentro del notch (si no, al subir de golpe no se abria).
+    func testClosedHotRectIncludesTopEdge() {
+        let frame = CGRect(x: 0, y: 0, width: 1470, height: 956)
+        let metrics = NotchMetrics(hasNotch: true, screenFrame: frame, notchWidth: 190, notchHeight: 32)
+        XCTAssertTrue(metrics.closedHotRect.contains(CGPoint(x: frame.midX, y: frame.maxY)))
+        XCTAssertTrue(metrics.openHotRect.contains(CGPoint(x: frame.midX, y: frame.maxY)))
+        XCTAssertFalse(metrics.closedHotRect.contains(CGPoint(x: frame.midX, y: frame.maxY - 40)))
+    }
+
     /// La zona clicable del aviso coincide con la forma: crece por cada lado lo suyo
     /// y el notch fisico no se mueve (tambien con todo el aviso a un lado).
     func testClosedNoticeRectFollowsSides() {

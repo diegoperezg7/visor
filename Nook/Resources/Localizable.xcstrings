@@ -881,6 +881,16 @@
         }
       }
     },
+    "Arrastrar todo en el historial": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag all in the history"
+          }
+        }
+      }
+    },
     "Arrástralos juntos": {
       "localizations": {
         "en": {
@@ -1217,6 +1227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Every AirPods model"
+          }
+        }
+      }
+    },
+    "Cada sección recuerda hasta dónde la habías desplazado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each section remembers how far you had scrolled."
           }
         }
       }
@@ -2001,6 +2021,16 @@
         }
       }
     },
+    "Donde lo dejaste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where you left off"
+          }
+        }
+      }
+    },
     "Dos ajustes de un clic para que las capturas y el consumo de Claude aparezcan solos.": {
       "localizations": {
         "en": {
@@ -2737,6 +2767,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Music opens under the pointer while it plays, numbers change smoothly and popovers stand out from the black notch."
+          }
+        }
+      }
+    },
+    "La primera tarjeta dice cuántas llevas, con Copiar y Quitar. ⌘A elige todas, ⌘C las copia y desde el menú se borran juntas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first card shows how many you've picked, with Copy and Clear. ⌘A picks them all, ⌘C copies them and the menu deletes them together."
+          }
+        }
+      }
+    },
+    "La selección, a mano": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selection at hand"
           }
         }
       }
@@ -3977,6 +4027,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Team meeting"
+          }
+        }
+      }
+    },
+    "Saca de una vez lo que estás viendo con el filtro o la búsqueda. Al arrastrar varias tarjetas ves sus miniaturas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take out everything the filter or search shows in one go. Dragging several cards shows their thumbnails."
           }
         }
       }

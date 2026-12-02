@@ -6,9 +6,16 @@ final class HUDSidesTests: XCTestCase {
         XCTAssertEqual(HUDSides.make(desired: 58, leftFree: nil, rightFree: nil), HUDSides(left: 58, right: 58, merged: false))
     }
 
-    func testBothSidesMatchTheNarrowerOne() {
+    /// Un lado corto (menus de Chrome hasta el notch): el otro crece lo que le falta.
+    func testShortSideIsCompensatedByTheOther() {
         let sides = HUDSides.make(desired: 112, leftFree: 280, rightFree: 60)
-        XCTAssertEqual(sides, HUDSides(left: 56, right: 56, merged: false))
+        XCTAssertEqual(sides, HUDSides(left: 168, right: 56, merged: false))
+        XCTAssertEqual(HUDSides.make(desired: 112, leftFree: 60, rightFree: 130), HUDSides(left: 56, right: 126, merged: false))
+    }
+
+    func testNoRoomEitherSideIsCramped() {
+        XCTAssertTrue(HUDSides.make(desired: 112, leftFree: 10, rightFree: 20).cramped)
+        XCTAssertFalse(HUDSides.make(desired: 112, leftFree: 10, rightFree: 200).cramped)
     }
 
     /// Barra llena a la derecha (20 pt libres): todo el aviso pasa a la izquierda.
@@ -28,6 +35,17 @@ final class HUDSidesTests: XCTestCase {
         XCTAssertTrue(merged.grows(from: pair))
         XCTAssertFalse(pair.grows(from: merged))
         XCTAssertFalse(pair.grows(from: pair))
+    }
+
+    /// El nombre de unos auriculares cabe entero: el lado crece con el, con tope.
+    func testDeviceNameFits() {
+        let name = "AirPods Pro de Diego"
+        let side = HUDActivity.side(for: .audioDevice(name: name, icon: "airpods.pro"))
+        XCTAssertGreaterThanOrEqual(side - 10, HUDActivity.textWidth(name, size: 11), "contenido = lado menos el margen")
+        XCTAssertEqual(HUDActivity.side(for: .audioDevice(name: "JBL", icon: "headphones")), 112)
+        XCTAssertEqual(HUDActivity.side(for: .audioDevice(name: String(repeating: "x", count: 80), icon: "headphones")), 190)
+        // Si un lado no deja ese sitio, el otro compensa: sigue en las alas.
+        XCTAssertNil(HUDActivity.island(for: .audioDevice(name: name, icon: "airpods.pro"), leftFree: 300, rightFree: 80))
     }
 
     func testNoNoticeNoGrowth() {

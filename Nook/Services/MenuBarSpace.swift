@@ -110,6 +110,8 @@ struct HUDSides: Equatable {
     var right: CGFloat
     /// Todo el aviso va en un lado (el otro no tiene sitio).
     var merged: Bool
+    /// Ningun lado tiene hueco: el aviso tendria que salir como isla, hacia abajo.
+    var cramped = false
 
     /// Si el aviso ocupa mas que antes (para elegir la curva: crece o se recoge).
     func grows(from old: HUDSides) -> Bool {
@@ -130,17 +132,17 @@ struct HUDSides: Equatable {
         let fitsLeft = left >= minimum, fitsRight = right >= minimum
         switch (fitsLeft, fitsRight) {
         case (true, true):
-            // Los dos lados iguales: con anchos distintos la forma se desplaza y al
-            // encogerse se recorta un lado antes que el otro.
-            let side = min(desired, left, right)
-            return HUDSides(left: side, right: side, merged: false)
+            // Cada lado lo que pide; si uno no llega (los menus de Chrome casi tocan el
+            // notch), el otro crece lo que le falta, hasta donde tenga hueco.
+            let sideL = min(desired, left), sideR = min(desired, right)
+            return HUDSides(left: min(left, sideL + desired - sideR), right: min(right, sideR + desired - sideL), merged: false)
         case (true, false):
             return HUDSides(left: min(desired * 2, left), right: 0, merged: true)
         case (false, true):
             return HUDSides(left: 0, right: min(desired * 2, right), merged: true)
         case (false, false):
             // Sin hueco en ningun lado: lo minimo, aunque tape un poco.
-            return HUDSides(left: minimum, right: minimum, merged: false)
+            return HUDSides(left: minimum, right: minimum, merged: false, cramped: true)
         }
     }
 }

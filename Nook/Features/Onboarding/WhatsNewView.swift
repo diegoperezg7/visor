@@ -11,12 +11,12 @@ enum WhatsNew {
     }
 
     static let notes: [Note] = [
-        Note(icon: "phone.fill", title: "Tu llamada, al pasar el ratón",
-             detail: "En una llamada, el notch se abre en ella: el icono de su app, lo que dura, y silenciar, cámara y colgar con su estado real."),
-        Note(icon: "airpodspro", title: "Cada modelo de AirPods",
-             detail: "Al conectarlos, el aviso muestra tu modelo, también los AirPods Pro 3, y su nombre entero."),
-        Note(icon: "music.note", title: "Más vivo y más claro",
-             detail: "La música se abre al pasar el ratón mientras suena, los números cambian sin saltos y los desplegables se distinguen del negro del notch."),
+        Note(icon: "checkmark.circle.fill", title: "Varias a la vez",
+             detail: "⌘clic marca tarjetas y capturas, ⇧clic elige un rango, y se arrastran o se copian todas juntas. Escape quita la selección."),
+        Note(icon: "cursorarrow.motionlines", title: "Más fácil de abrir",
+             detail: "El notch se abre aunque subas el ratón de golpe hasta el borde, y vuelve a la sección en la que estabas."),
+        Note(icon: "doc.on.doc.fill", title: "Un clic y copiado",
+             detail: "Pulsar una tarjeta la copia; la vista previa está en el ojo de la esquina. Al arrastrar varias capturas ves sus miniaturas."),
     ]
 
     static var version: String {

@@ -1641,6 +1641,16 @@
         }
       }
     },
+    "Copiar %lld elementos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy %lld items"
+          }
+        }
+      }
+    },
     "Copiar como": {
       "localizations": {
         "en": {
@@ -1967,6 +1977,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "History isn't saving what you copy"
+          }
+        }
+      }
+    },
+    "El notch se abre aunque subas el ratón de golpe hasta el borde, y vuelve a la sección en la que estabas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The notch opens even when you flick the pointer all the way to the edge, and it comes back to the section you were in."
           }
         }
       }
@@ -3061,6 +3081,16 @@
         }
       }
     },
+    "Más fácil de abrir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easier to open"
+          }
+        }
+      }
+    },
     "Más opciones": {
       "localizations": {
         "en": {
@@ -3707,6 +3737,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Click an alert in the notch to see a preview and a button to go to the mail, the session, the download or the meeting."
+          }
+        }
+      }
+    },
+    "Pulsar una tarjeta la copia; la vista previa está en el ojo de la esquina. Al arrastrar varias capturas ves sus miniaturas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clicking a card copies it; the preview is on the eye in the corner. Dragging several screenshots shows their thumbnails."
           }
         }
       }
@@ -4481,6 +4521,16 @@
         }
       }
     },
+    "Un clic y copiado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One click, copied"
+          }
+        }
+      }
+    },
     "Un solo botón verde con micro, cámara y colgar, y a la vista si estás silenciado.": {
       "localizations": {
         "en": {
@@ -4577,6 +4627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empty Shelf…"
+          }
+        }
+      }
+    },
+    "Varias a la vez": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several at once"
           }
         }
       }
@@ -4877,6 +4937,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "⌃⌥ ← →"
+          }
+        }
+      }
+    },
+    "⌘clic marca tarjetas y capturas, ⇧clic elige un rango, y se arrastran o se copian todas juntas. Escape quita la selección.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘-click marks cards and screenshots, ⇧-click picks a range, and they drag or copy all together. Escape clears the selection."
           }
         }
       }

@@ -50,9 +50,6 @@ struct ItemStrip: View {
     var dragAll: Int?
     /// Tarjeta elegida con el teclado (portapapeles).
     var highlightedID: UUID?
-    /// Elegidas con ⌘clic para arrastrarlas o copiarlas juntas. Copiar una que no
-    /// esta elegida la vacia.
-    @State private var selection: Set<UUID> = []
 
     private enum Entry: Identifiable {
         case all(Int)
@@ -81,16 +78,17 @@ struct ItemStrip: View {
                     item: item, store: store, index: index,
                     highlighted: item.id == highlightedID,
                     onCopied: {
-                        if !selection.contains(item.id) {
-                            withAnimation(AppMotion.snappy) { selection.removeAll() }
+                        // Copiar una que no esta elegida vacia la seleccion.
+                        if !model.selection.contains(item.id) {
+                            withAnimation(AppMotion.snappy) { model.selection = [] }
                         }
                         model.didCopy()
                     },
                     onDragStart: model.beginDragOut,
                     onPreviewChange: { model.isPreviewing = $0 },
-                    selected: selection.contains(item.id),
+                    selected: model.selection.contains(item.id),
                     onToggleSelection: { toggle(item) },
-                    group: selection.contains(item.id) ? selectedItems : []
+                    group: model.selection.contains(item.id) ? selectedItems : []
                 )
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
             }
@@ -99,15 +97,13 @@ struct ItemStrip: View {
     }
 
     private func toggle(_ item: NotchItem) {
-        withAnimation(AppMotion.snappy) {
-            if selection.remove(item.id) == nil { selection.insert(item.id) }
-        }
+        withAnimation(AppMotion.snappy) { model.toggleSelection(item.id) }
     }
 
     /// Las seleccionadas que siguen a la vista (el filtro o la busqueda pueden
     /// ocultar alguna), en su orden.
     private var selectedItems: [NotchItem] {
-        items.filter { selection.contains($0.id) }
+        items.filter { model.selection.contains($0.id) }
     }
 }
 

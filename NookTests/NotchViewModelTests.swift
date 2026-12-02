@@ -25,6 +25,41 @@ final class NotchViewModelTests: XCTestCase {
         XCTAssertEqual(NotchViewModel.hoverTab(dragging: true, resume: .screenshots, live: .music, last: .clipboard, notice: .mail), .shelf)
     }
 
+    func testEscapeClearsTheSelectionBeforeClosing() {
+        let model = makeModel()
+        let screenshots = ScreenshotLibrary(defaults: UserDefaults(suiteName: "NookTest-\(UUID().uuidString)")!)
+        model.open(reason: .hover, tab: .clipboard)
+        model.toggleSelection(UUID())
+        model.escape(screenshots: screenshots)
+        XCTAssertTrue(model.selection.isEmpty)
+        XCTAssertTrue(model.isOpen)
+        model.escape(screenshots: screenshots)
+        XCTAssertFalse(model.isOpen)
+    }
+
+    func testEscapeInScreenshotsClearsTheirSelection() {
+        let model = makeModel()
+        let screenshots = ScreenshotLibrary(defaults: UserDefaults(suiteName: "NookTest-\(UUID().uuidString)")!)
+        model.open(reason: .hover, tab: .screenshots)
+        screenshots.selection = [URL(fileURLWithPath: "/tmp/a.png")]
+        model.escape(screenshots: screenshots)
+        XCTAssertTrue(screenshots.selection.isEmpty)
+        XCTAssertTrue(model.isOpen)
+        model.escape(screenshots: screenshots)
+        XCTAssertFalse(model.isOpen)
+    }
+
+    func testSelectionIsClearedOnTabChangeAndClose() {
+        let model = makeModel()
+        model.open(reason: .hover, tab: .shelf)
+        model.toggleSelection(UUID())
+        model.tab = .clipboard
+        XCTAssertTrue(model.selection.isEmpty)
+        model.toggleSelection(UUID())
+        model.close()
+        XCTAssertTrue(model.selection.isEmpty)
+    }
+
     func testClosingRemembersTheTabButNotLiveActivities() {
         let model = makeModel()
         model.open(reason: .hover, tab: .screenshots)

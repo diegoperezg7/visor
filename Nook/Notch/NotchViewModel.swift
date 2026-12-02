@@ -43,7 +43,12 @@ final class NotchViewModel {
     /// Recogiendose: hasta que termina, el aviso de lo que esta en marcha no vuelve
     /// (si no, la forma se desplaza a un lado mientras encoge).
     private(set) var isCollapsing = false
-    var tab: Tab = .shelf
+    var tab: Tab = .shelf {
+        didSet { if tab != oldValue { selection = [] } }
+    }
+    /// Tarjetas de la bandeja o del historial elegidas con ⌘clic o ⇧clic: se
+    /// arrastran y se copian juntas. Se vacia al cambiar de seccion o al cerrar.
+    var selection: Set<UUID> = []
     private(set) var openReason: OpenReason = .hover
     var isDropTargeted = false
     /// Raton sobre el notch cerrado, antes de abrirse: se asoma un poco.
@@ -101,6 +106,7 @@ final class NotchViewModel {
     func close() {
         guard isOpen else { return }
         if tab != .call, tab != .music { lastTab = tab }
+        selection = []
         closeToken += 1
         let token = closeToken
         isOpen = false
@@ -144,6 +150,22 @@ final class NotchViewModel {
     static func hoverTab(dragging: Bool, resume: Tab?, live: Tab?, last: Tab?, notice: Tab?) -> Tab? {
         if dragging { return .shelf }
         return resume ?? live ?? last ?? notice
+    }
+
+    func toggleSelection(_ id: UUID) {
+        if selection.remove(id) == nil { selection.insert(id) }
+    }
+
+    /// Escape: primero quita la seleccion (en capturas, la de las capturas); sin
+    /// nada seleccionado, cierra el panel.
+    func escape(screenshots: ScreenshotLibrary) {
+        if tab == .screenshots, !screenshots.selection.isEmpty {
+            withAnimation(AppMotion.snappy) { screenshots.clearSelection() }
+        } else if !selection.isEmpty {
+            withAnimation(AppMotion.snappy) { selection = [] }
+        } else {
+            close()
+        }
     }
 
     func beginDragOut() {

@@ -16,6 +16,7 @@ final class NotchController {
     private let store: ItemStore
     private let hud: SystemHUD
     private let menuBar = MenuBarSpace()
+    private let screenshots: ScreenshotLibrary
     private var monitors: [Any] = []
     private var pendingOpen: DispatchWorkItem?
     private var pendingClose: DispatchWorkItem?
@@ -28,6 +29,7 @@ final class NotchController {
     init(store: ItemStore, container: ModelContainer, screenshots: ScreenshotLibrary, agents: AgentMonitor, hud: SystemHUD, calendar: CalendarService, focus: FocusTimer, mail: MailService, battery: BatteryCenter) {
         self.hud = hud
         self.store = store
+        self.screenshots = screenshots
         let screen = Self.targetScreen() ?? NSScreen.main ?? NSScreen.screens[0]
         model = NotchViewModel(metrics: NotchMetrics.make(for: screen))
 
@@ -52,7 +54,10 @@ final class NotchController {
         container.addSubview(hosting)
         panel.contentView = container
         hosting.frame = container.bounds
-        panel.onCancel = { [weak self] in self?.model.close() }
+        panel.onCancel = { [weak self] in
+            guard let self else { return }
+            self.model.escape(screenshots: self.screenshots)
+        }
 
         model.onDidClose = { [weak self] in self?.didClose() }
         // Durante el arrastre no llegan eventos: se programa ya la comprobacion,
@@ -68,6 +73,7 @@ final class NotchController {
         refreshScreen()
         installMouseMonitors()
         observeHUD()
+        observeSelection()
         observers.append(NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -243,6 +249,24 @@ final class NotchController {
                 MainActor.assumeIsolated {
                     self?.updateMouseInteraction()
                     self?.observeHUD()
+                }
+            }
+        }
+    }
+
+    /// El panel no activa la app y solo recibe teclado si es la ventana key. Al
+    /// seleccionar tarjetas se hace key, para que Escape quite la seleccion.
+    private func observeSelection() {
+        withObservationTracking {
+            _ = model.selection
+            _ = screenshots.selection
+        } onChange: { [weak self] in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    let selecting = !self.model.selection.isEmpty || !self.screenshots.selection.isEmpty
+                    if selecting, self.model.isOpen, !self.panel.isKeyWindow { self.panel.makeKey() }
+                    self.observeSelection()
                 }
             }
         }

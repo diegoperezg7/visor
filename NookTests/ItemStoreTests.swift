@@ -39,6 +39,35 @@ final class ItemStoreTests: XCTestCase {
         XCTAssertEqual(history.map(\.text), ["uno", "dos"])
     }
 
+    /// Varios textos seleccionados: un solo texto, uno por linea, en su orden.
+    func testCopyingSeveralTextsJoinsThemByLine() throws {
+        store.addShelfText("uno")
+        store.addShelfText("dos")
+        let selected = try items(.shelf).reversed().map { $0 }
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("NookTest-\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        store.copyItems(selected, pasteboard: pasteboard)
+        XCTAssertEqual(pasteboard.pasteboardItems?.count, 1)
+        XCTAssertEqual(pasteboard.string(forType: .string), "uno\ndos")
+    }
+
+    /// Archivos y texto mezclados: un elemento del portapapeles por cada uno, como
+    /// las capturas seleccionadas.
+    func testCopyingFilesAndTextCopiesEveryItem() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        for name in ["a.pdf", "b.pdf"] { try Data("x".utf8).write(to: directory.appendingPathComponent(name)) }
+        store.addShelfFile(StagedFile(id: UUID(), name: "a.pdf", relativePath: "a.pdf"))
+        store.addShelfFile(StagedFile(id: UUID(), name: "b.pdf", relativePath: "b.pdf"))
+        store.addShelfText("nota")
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("NookTest-\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        store.copyItems(try items(.shelf), pasteboard: pasteboard)
+        XCTAssertEqual(pasteboard.pasteboardItems?.count, 3)
+        let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]
+        XCTAssertEqual(Set(urls?.map(\.lastPathComponent) ?? []), ["a.pdf", "b.pdf"])
+        XCTAssertEqual(pasteboard.pasteboardItems?.compactMap { $0.string(forType: .string) }, ["nota"])
+    }
+
     func testBlankTextIsIgnored() throws {
         store.captureText("   \n")
         XCTAssertTrue(try items(.clipboard).isEmpty)

@@ -18,8 +18,9 @@ struct ItemCard: View {
     var selected = false
     /// ⌘clic o ⇧clic: la añade o la quita de la seleccion.
     var onToggleSelection: (() -> Void)?
-    /// Seleccionada junto con otras: lo que sale al arrastrarla (todas).
-    var groupDrag: (() -> [DragEntry])?
+    /// Seleccionada junto con otras: todas ellas, que salen juntas al arrastrarla y
+    /// al copiarla (clic o Copiar del menu).
+    var group: [NotchItem] = []
 
     @State private var hovering = false
     @State private var appeared = false
@@ -114,8 +115,8 @@ struct ItemCard: View {
         // Con varias seleccionadas, el arrastre de AppKit saca todas; el clic se
         // reenvia aqui (doble clic, vista previa).
         .overlay {
-            if let groupDrag {
-                MultiDragSource(entries: groupDrag, onDragStart: onDragStart) { event in
+            if group.count > 1 {
+                MultiDragSource(entries: { group.compactMap(store.dragEntry) }, onDragStart: onDragStart) { event in
                     if event.clickCount == 2 { showPeek = true } else { tap() }
                 }
             }
@@ -205,7 +206,11 @@ struct ItemCard: View {
 
     @ViewBuilder
     private var menu: some View {
-        Button("Copiar", systemImage: "doc.on.doc", action: copy)
+        if group.count > 1 {
+            Button("Copiar \(group.count) elementos", systemImage: "doc.on.doc", action: copy)
+        } else {
+            Button("Copiar", systemImage: "doc.on.doc", action: copy)
+        }
         if item.kind == .text, let text = item.text {
             Menu("Copiar como", systemImage: "textformat") {
                 ForEach(TextTransform.allCases) { transform in
@@ -389,7 +394,11 @@ struct ItemCard: View {
     }
 
     private func copy() {
-        store.copyToPasteboard(item)
+        if group.count > 1 {
+            store.copyItems(group)
+        } else {
+            store.copyToPasteboard(item)
+        }
         show(.copied) { onCopied() }
     }
 

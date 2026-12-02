@@ -50,7 +50,8 @@ struct ItemStrip: View {
     var dragAll: Int?
     /// Tarjeta elegida con el teclado (portapapeles).
     var highlightedID: UUID?
-    /// Elegidas con ⌘clic para arrastrarlas juntas. Un clic normal (copiar) la vacia.
+    /// Elegidas con ⌘clic para arrastrarlas o copiarlas juntas. Copiar una que no
+    /// esta elegida la vacia.
     @State private var selection: Set<UUID> = []
 
     private enum Entry: Identifiable {
@@ -80,14 +81,16 @@ struct ItemStrip: View {
                     item: item, store: store, index: index,
                     highlighted: item.id == highlightedID,
                     onCopied: {
-                        withAnimation(AppMotion.snappy) { selection.removeAll() }
+                        if !selection.contains(item.id) {
+                            withAnimation(AppMotion.snappy) { selection.removeAll() }
+                        }
                         model.didCopy()
                     },
                     onDragStart: model.beginDragOut,
                     onPreviewChange: { model.isPreviewing = $0 },
                     selected: selection.contains(item.id),
                     onToggleSelection: { toggle(item) },
-                    groupDrag: selection.contains(item.id) && selectedItems.count > 1 ? { selectedItems.compactMap(store.dragEntry) } : nil
+                    group: selection.contains(item.id) ? selectedItems : []
                 )
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
             }

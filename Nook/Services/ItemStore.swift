@@ -241,6 +241,39 @@ final class ItemStore {
         }
     }
 
+    /// Copia varios elementos de la bandeja o del historial de una vez (los
+    /// seleccionados). Si todos son texto, van juntos en un solo texto, uno por
+    /// linea, que es lo que se puede pegar en cualquier sitio; si no, cada uno es un
+    /// elemento del portapapeles (archivo o texto), como las capturas seleccionadas.
+    func copyItems(_ items: [NotchItem], pasteboard: NSPasteboard = .general) {
+        guard items.count > 1 else {
+            if let item = items.first { copyToPasteboard(item, pasteboard: pasteboard) }
+            return
+        }
+        pasteboard.clearContents()
+        if items.allSatisfy({ $0.kind == .text }) {
+            pasteboard.setString(items.compactMap(\.text).joined(separator: "\n"), forType: .string)
+        } else {
+            let entries = items.compactMap { item -> NSPasteboardItem? in
+                if item.kind == .text {
+                    guard let text = item.text else { return nil }
+                    let entry = NSPasteboardItem()
+                    entry.setString(text, forType: .string)
+                    return entry
+                }
+                guard let url = fileURL(for: item) else { return nil }
+                let entry = NSPasteboardItem()
+                entry.setString(url.absoluteString, forType: .fileURL)
+                if url.pathExtension.lowercased() == "png", let data = try? Data(contentsOf: url) {
+                    entry.setData(data, forType: .png)
+                }
+                return entry
+            }
+            pasteboard.writeObjects(entries)
+        }
+        ownChangeCount = pasteboard.changeCount
+    }
+
     /// Copia varios archivos de una vez (las capturas seleccionadas). Cada uno va
     /// como archivo y, si es PNG, tambien como imagen, sin recodificarlo.
     func copyFiles(_ urls: [URL], pasteboard: NSPasteboard = .general) {

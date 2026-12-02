@@ -38,13 +38,27 @@ struct DragAllCard: View {
     }
 }
 
-/// Lo que viaja en un arrastre de varios: el contenido y su icono.
+/// Lo que viaja en un arrastre de varios: el contenido y su imagen bajo el cursor.
 struct DragEntry {
     let writer: NSPasteboardWriting
     let icon: NSImage
+    /// Tamaño de la imagen: el icono, cuadrado; una miniatura, con su proporcion.
+    var size = CGSize(width: 48, height: 48)
+
+    /// Lado mayor de una miniatura arrastrada.
+    static let previewSide: CGFloat = 96
 
     static func file(_ url: URL) -> DragEntry {
         DragEntry(writer: url as NSURL, icon: NSWorkspace.shared.icon(forFile: url.path))
+    }
+
+    /// Con la miniatura si ya esta hecha; si no (una captura que aun no se ha visto
+    /// en la fila), el icono del archivo.
+    static func file(_ url: URL, preview: NSImage?) -> DragEntry {
+        guard let preview, preview.size.width > 0, preview.size.height > 0 else { return file(url) }
+        let scale = previewSide / max(preview.size.width, preview.size.height)
+        return DragEntry(writer: url as NSURL, icon: preview,
+                         size: CGSize(width: (preview.size.width * scale).rounded(), height: (preview.size.height * scale).rounded()))
     }
 
     static func text(_ text: String) -> DragEntry {
@@ -119,7 +133,8 @@ struct MultiDragSource: NSViewRepresentable {
             let items = entries.enumerated().map { index, entry -> NSDraggingItem in
                 let item = NSDraggingItem(pasteboardWriter: entry.writer)
                 let offset = CGFloat(min(index, 4)) * 6
-                item.setDraggingFrame(NSRect(x: start.x - 24 + offset, y: start.y - 24 - offset, width: 48, height: 48), contents: entry.icon)
+                let size = entry.size
+                item.setDraggingFrame(NSRect(x: start.x - size.width / 2 + offset, y: start.y - size.height / 2 - offset, width: size.width, height: size.height), contents: entry.icon)
                 return item
             }
             onDragStart()

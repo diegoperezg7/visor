@@ -6,8 +6,18 @@ import QuickLookThumbnailing
 enum Thumbnails {
     private static let cache = NSCache<NSString, NSImage>()
 
+    private static func key(_ url: URL, _ size: CGSize) -> NSString {
+        "\(url.path)#\(Int(size.width))x\(Int(size.height))" as NSString
+    }
+
+    /// La miniatura ya generada, sin esperar (para la imagen de un arrastre, que
+    /// empieza al momento); nil si aun no se ha pedido.
+    static func cached(for url: URL, size: CGSize) -> NSImage? {
+        cache.object(forKey: key(url, size))
+    }
+
     static func image(for url: URL, size: CGSize = CGSize(width: 160, height: 120)) async -> NSImage {
-        let key = "\(url.path)#\(Int(size.width))x\(Int(size.height))" as NSString
+        let key = key(url, size)
         if let cached = cache.object(forKey: key) { return cached }
 
         let request = QLThumbnailGenerator.Request(

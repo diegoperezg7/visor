@@ -98,7 +98,7 @@ struct ScreenshotsView: View {
                 onTrash: { withAnimation(AppMotion.snappy) { library.trash([shot.url]) } },
                 onDragStart: model.beginDragOut,
                 groupDrag: library.selection.contains(shot.url) && library.selection.count > 1
-                    ? { library.selectedShots.map { DragEntry.file($0.url) } } : nil
+                    ? { library.selectedShots.map { DragEntry.file($0.url, preview: Thumbnails.cached(for: $0.url, size: ScreenshotCard.thumbnailSize)) } } : nil
             )
             .transition(.scale(scale: 0.85).combined(with: .opacity))
         }
@@ -230,6 +230,8 @@ private struct ScreenshotCard: View {
     @Environment(SystemHUD.self) private var hud
 
     static let size = CGSize(width: 168, height: 120)
+    /// La de la tarjeta; tambien la imagen al arrastrar varias.
+    static let thumbnailSize = CGSize(width: 320, height: 200)
     private static let corner: CGFloat = 14
 
     /// OCR local (Vision) de la captura al portapapeles.
@@ -329,7 +331,7 @@ private struct ScreenshotCard: View {
         }
         .help(Text(verbatim: shot.url.lastPathComponent))
         .task(id: shot.url) {
-            let image = await Thumbnails.image(for: shot.url, size: CGSize(width: 320, height: 200))
+            let image = await Thumbnails.image(for: shot.url, size: Self.thumbnailSize)
             withAnimation(.easeOut(duration: 0.2)) { thumbnail = image }
         }
     }

@@ -24,7 +24,7 @@ struct ShelfView: View {
                     .frame(height: NotchMetrics.cardRowHeight)
                     .padding(.horizontal, NotchContentView.margin)
             } else {
-                ItemStrip(items: items, store: store, model: model, dragAll: fileCount >= 2 ? fileCount : nil)
+                ItemStrip(items: items, store: store, model: model, dragAll: dragAll)
                     .overlay {
                         if model.isDropTargeted {
                             DropHint(isTargeted: true, overlay: true)
@@ -39,6 +39,14 @@ struct ShelfView: View {
     }
 
     private var fileCount: Int { items.filter { $0.kind != .text }.count }
+
+    /// Con varios archivos, "Arrastrar todo" los saca todos.
+    private var dragAll: ItemStrip.DragAll? {
+        guard fileCount >= 2 else { return nil }
+        return ItemStrip.DragAll(caption: String(localized: "\(fileCount) archivos")) { [store] in
+            store.shelfFileURLs().map(DragEntry.cardFile)
+        }
+    }
 }
 
 /// Fila horizontal de tarjetas, comun a la bandeja y al historial.
@@ -46,13 +54,18 @@ struct ItemStrip: View {
     let items: [NotchItem]
     let store: ItemStore
     let model: NotchViewModel
-    /// En la bandeja con varios archivos: tarjeta "Arrastrar todo" delante.
-    var dragAll: Int?
+    /// Tarjeta "Arrastrar todo" delante: en la bandeja con varios archivos y en el
+    /// historial con varias tarjetas a la vista.
+    struct DragAll {
+        let caption: String
+        let entries: () -> [DragEntry]
+    }
+    var dragAll: DragAll?
     /// Tarjeta elegida con el teclado (portapapeles).
     var highlightedID: UUID?
 
     private enum Entry: Identifiable {
-        case all(Int)
+        case all
         case item(NotchItem)
 
         var id: String {
@@ -64,27 +77,79 @@ struct ItemStrip: View {
     }
 
     private var entries: [Entry] {
-        (dragAll.map { [Entry.all($0)] } ?? []) + items.map(Entry.item)
+        // Con seleccion sale siempre: dice cuantas son y las arrastra.
+        (dragAll != nil || !selectedItems.isEmpty ? [Entry.all] : []) + items.map(Entry.item)
     }
 
     var body: some View {
-        Carousel(data: entries) { index, entry in
+        let tab = model.tab
+        Carousel(data: entries, savedPosition: model.scrollMemory[tab], onScroll: { model.scrollMemory[tab] = $0 }) { index, entry in
             switch entry {
-            case let .all(count):
-                DragAllCard(count: count, urls: store.shelfFileURLs, onDragStart: model.beginDragOut)
-                    .transition(.scale(scale: 0.85).combined(with: .opacity))
+            case .all:
+                let selected = selectedItems
+                DragAllCard(
+                    caption: dragAll?.caption ?? "",
+                    selected: selected.count,
+                    entries: selected.isEmpty ? (dragAll?.entries ?? { [] }) : { selected.compactMap(store.dragEntry) },
+                    onDragStart: model.beginDragOut,
+                    onCopy: copySelection,
+                    onClear: { withAnimation(AppMotion.snappy) { model.selection = [] } }
+                )
+                .transition(.scale(scale: 0.85).combined(with: .opacity))
             case let .item(item):
                 ItemCard(
                     item: item, store: store, index: index,
                     highlighted: item.id == highlightedID,
-                    onCopied: model.didCopy,
+                    onCopied: {
+                        // Copiar una que no esta elegida vacia la seleccion.
+                        if !model.selection.contains(item.id) {
+                            withAnimation(AppMotion.snappy) { model.selection = [] }
+                        }
+                        model.didCopy()
+                    },
                     onDragStart: model.beginDragOut,
-                    onPreviewChange: { model.isPreviewing = $0 }
+                    onPreviewChange: { model.isPreviewing = $0 },
+                    selected: model.selection.contains(item.id),
+                    onSelect: { range in select(item, range: range) },
+                    group: model.selection.contains(item.id) ? selectedItems : []
                 )
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
             }
         }
         .frame(height: NotchMetrics.cardRowHeight)
+        .onChange(of: model.selectAllRequest) {
+            withAnimation(AppMotion.snappy) { model.selection = Set(items.map(\.id)) }
+        }
+        .onChange(of: model.copyRequest) { copySelection() }
+        // Lo que se borra o deja de verse sale de la seleccion.
+        .onChange(of: items.map(\.id)) { _, ids in
+            let visible = model.selection.intersection(ids)
+            if visible != model.selection { model.selection = visible }
+        }
+    }
+
+    /// ⌘C: copia las seleccionadas, como pulsar una de ellas.
+    private func copySelection() {
+        let selected = selectedItems
+        guard !selected.isEmpty else { return }
+        store.copyItems(selected)
+        model.didCopy()
+    }
+
+    private func select(_ item: NotchItem, range: Bool) {
+        withAnimation(AppMotion.snappy) {
+            if range {
+                model.extendSelection(to: item.id, in: items.map(\.id))
+            } else {
+                model.toggleSelection(item.id)
+            }
+        }
+    }
+
+    /// Las seleccionadas que siguen a la vista (el filtro o la busqueda pueden
+    /// ocultar alguna), en su orden.
+    private var selectedItems: [NotchItem] {
+        items.filter { model.selection.contains($0.id) }
     }
 }
 

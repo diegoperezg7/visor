@@ -28,6 +28,13 @@ struct ScreenshotsView: View {
             }
         }
         .onAppear { library.reload() }
+        .onChange(of: model.selectAllRequest) {
+            withAnimation(AppMotion.snappy) { library.selectAll() }
+        }
+        .onChange(of: model.copyRequest) {
+            let selected = library.selectedShots
+            if !selected.isEmpty { copy(selected.map(\.url)) }
+        }
     }
 
     // MARK: - Barra
@@ -84,14 +91,23 @@ struct ScreenshotsView: View {
     // MARK: - Tira
 
     private var strip: some View {
-        Carousel(data: library.shots) { _, shot in
+        Carousel(data: library.shots, savedPosition: model.scrollMemory[.screenshots],
+                 onScroll: { model.scrollMemory[.screenshots] = $0 }) { _, shot in
             ScreenshotCard(
                 shot: shot,
                 selected: library.selection.contains(shot.url),
-                onToggle: { withAnimation(AppMotion.snappy) { library.toggle(shot) } },
+                // Clic marca o desmarca; ⇧clic, el rango desde la ultima marcada.
+                onToggle: {
+                    withAnimation(AppMotion.snappy) {
+                        let flags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+                        if flags.contains(.shift) { library.selectRange(to: shot) } else { library.toggle(shot) }
+                    }
+                },
                 onCopy: { copy([shot.url]) },
                 onTrash: { withAnimation(AppMotion.snappy) { library.trash([shot.url]) } },
-                onDragStart: model.beginDragOut
+                onDragStart: model.beginDragOut,
+                groupDrag: library.selection.contains(shot.url) && library.selection.count > 1
+                    ? { library.selectedShots.map { DragEntry.file($0.url, preview: Thumbnails.cached(for: $0.url, size: ScreenshotCard.thumbnailSize)) } } : nil
             )
             .transition(.scale(scale: 0.85).combined(with: .opacity))
         }
@@ -206,7 +222,8 @@ private struct ToolbarSurface: ViewModifier {
 }
 
 /// Tarjeta de una captura: la imagen y cuando se hizo. Un clic la selecciona, doble
-/// clic la abre con Vista Rapida y se puede arrastrar a cualquier app.
+/// clic la abre con Vista Rapida y se puede arrastrar a cualquier app; si esta
+/// seleccionada junto con otras, salen todas.
 private struct ScreenshotCard: View {
     let shot: ScreenshotLibrary.Shot
     let selected: Bool
@@ -214,6 +231,7 @@ private struct ScreenshotCard: View {
     let onCopy: () -> Void
     let onTrash: () -> Void
     let onDragStart: () -> Void
+    var groupDrag: (() -> [DragEntry])?
 
     @State private var hovering = false
     @State private var thumbnail: NSImage?
@@ -221,6 +239,8 @@ private struct ScreenshotCard: View {
     @Environment(SystemHUD.self) private var hud
 
     static let size = CGSize(width: 168, height: 120)
+    /// La de la tarjeta; tambien la imagen al arrastrar varias.
+    static let thumbnailSize = CGSize(width: 320, height: 200)
     private static let corner: CGFloat = 14
 
     /// OCR local (Vision) de la captura al portapapeles.
@@ -279,6 +299,18 @@ private struct ScreenshotCard: View {
             provider.suggestedName = shot.url.lastPathComponent
             return provider
         }
+        // Con varias seleccionadas, el arrastre de AppKit las saca todas; el clic se
+        // reenvia aqui (seleccionar, doble clic para Vista Rapida). Entre
+        // `onDrag` y `contextMenu`: dentro de `onDrag`, SwiftUI se quedaba con el
+        // arrastre; fuera de `contextMenu`, el clic derecho no encontraba el menu.
+        .overlay {
+            if let groupDrag {
+                MultiDragSource(entries: groupDrag, onDragStart: onDragStart,
+                                onHover: { inside in withAnimation(AppMotion.snappy) { hovering = inside } }) { event in
+                    if event.clickCount == 2 { QuickLookPresenter.shared.show(shot.url) } else { onToggle() }
+                }
+            }
+        }
         .contextMenu {
             Button("Copiar", systemImage: "doc.on.doc", action: onCopy)
             Button("Vista previa", systemImage: "eye") { QuickLookPresenter.shared.show(shot.url) }
@@ -311,7 +343,7 @@ private struct ScreenshotCard: View {
         }
         .help(Text(verbatim: shot.url.lastPathComponent))
         .task(id: shot.url) {
-            let image = await Thumbnails.image(for: shot.url, size: CGSize(width: 320, height: 200))
+            let image = await Thumbnails.image(for: shot.url, size: Self.thumbnailSize)
             withAnimation(.easeOut(duration: 0.2)) { thumbnail = image }
         }
     }

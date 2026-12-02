@@ -16,6 +16,7 @@ final class NotchController {
     private let store: ItemStore
     private let hud: SystemHUD
     private let menuBar = MenuBarSpace()
+    private let screenshots: ScreenshotLibrary
     private var monitors: [Any] = []
     private var pendingOpen: DispatchWorkItem?
     private var pendingClose: DispatchWorkItem?
@@ -28,6 +29,7 @@ final class NotchController {
     init(store: ItemStore, container: ModelContainer, screenshots: ScreenshotLibrary, agents: AgentMonitor, hud: SystemHUD, calendar: CalendarService, focus: FocusTimer, mail: MailService, battery: BatteryCenter) {
         self.hud = hud
         self.store = store
+        self.screenshots = screenshots
         let screen = Self.targetScreen() ?? NSScreen.main ?? NSScreen.screens[0]
         model = NotchViewModel(metrics: NotchMetrics.make(for: screen))
 
@@ -52,7 +54,11 @@ final class NotchController {
         container.addSubview(hosting)
         panel.contentView = container
         hosting.frame = container.bounds
-        panel.onCancel = { [weak self] in self?.model.close() }
+        panel.onShortcut = { [weak self] shortcut in self?.model.shortcut(shortcut) ?? false }
+        panel.onCancel = { [weak self] in
+            guard let self else { return }
+            self.model.escape(screenshots: self.screenshots)
+        }
 
         model.onDidClose = { [weak self] in self?.didClose() }
         // Durante el arrastre no llegan eventos: se programa ya la comprobacion,
@@ -68,6 +74,7 @@ final class NotchController {
         refreshScreen()
         installMouseMonitors()
         observeHUD()
+        observeSelection()
         observers.append(NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -223,10 +230,10 @@ final class NotchController {
         guard !model.isCollapsing, hud.isActionable, let notice = hud.current ?? hud.ambient else { return model.closedHotRect }
         let free = menuBar.free
         if let island = HUDActivity.island(for: notice, leftFree: free.left, rightFree: free.right) {
-            return model.metrics.islandRect(content: island.content, extra: island.extra)
+            return NotchMetrics.reachingTop(model.metrics.islandRect(content: island.content, extra: island.extra))
         }
         let sides = HUDSides.make(desired: HUDActivity.side(for: notice), leftFree: free.left, rightFree: free.right)
-        return model.metrics.closedNoticeRect(sides: sides)
+        return NotchMetrics.reachingTop(model.metrics.closedNoticeRect(sides: sides))
     }
 
     /// Al salir o irse un aviso (o su tarjeta) la zona que acepta raton cambia: se
@@ -243,6 +250,24 @@ final class NotchController {
                 MainActor.assumeIsolated {
                     self?.updateMouseInteraction()
                     self?.observeHUD()
+                }
+            }
+        }
+    }
+
+    /// El panel no activa la app y solo recibe teclado si es la ventana key. Al
+    /// seleccionar tarjetas se hace key, para que Escape quite la seleccion.
+    private func observeSelection() {
+        withObservationTracking {
+            _ = model.selection
+            _ = screenshots.selection
+        } onChange: { [weak self] in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    let selecting = !self.model.selection.isEmpty || !self.screenshots.selection.isEmpty
+                    if selecting, self.model.isOpen, !self.panel.isKeyWindow { self.panel.makeKey() }
+                    self.observeSelection()
                 }
             }
         }
@@ -289,6 +314,18 @@ final class NotchController {
         return nil
     }
 
+    /// Seccion del aviso visible: la reunion a punto de empezar, al calendario
+    /// (Unirse); el aviso de un agente o del uso, a sus tarjetas; el del correo, al
+    /// correo.
+    private var noticeTab: NotchViewModel.Tab? {
+        if case .meeting = hud.ambient { return .calendar }
+        switch hud.current {
+        case .agent, .usage: return .agents
+        case .mail: return .mail
+        default: return nil
+        }
+    }
+
     /// Un respiro (100 ms por defecto, configurable) evita abrir al cruzar el notch
     /// de paso hacia un menu y deja ver como se asoma.
     private func scheduleOpen() {
@@ -296,25 +333,17 @@ final class NotchController {
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
             self.pendingOpen = nil
-            if self.model.closedHotRect.contains(NSEvent.mouseLocation) {
-                // Con una reunion a punto de empezar se abre en el calendario (Unirse).
-                if case .meeting = self.hud.ambient {
-                    self.model.open(reason: .hover, tab: .calendar)
-                } else if case .agent = self.hud.current {
-                    // Con el aviso de un agente, a sus tarjetas (un clic y a su terminal).
-                    self.model.open(reason: .hover, tab: .agents)
-                } else if case .usage = self.hud.current {
-                    self.model.open(reason: .hover, tab: .agents)
-                } else if case .mail = self.hud.current {
-                    self.model.open(reason: .hover, tab: .mail)
-                } else if let live = self.liveTab {
-                    // Con algo en marcha, su vista ampliada, como al mantener pulsada
-                    // la isla del iPhone o al pulsar una Live Activity en la barra del Mac.
-                    self.model.open(reason: .hover, tab: live)
-                } else {
-                    self.model.open(reason: .hover)
-                }
-            }
+            // Ya abierto (al entrar un arrastre se abre la bandeja al momento): no se
+            // cambia de seccion, o el archivo acabaria sobre la musica o el correo.
+            guard !self.model.isOpen else { return }
+            guard self.model.closedHotRect.contains(NSEvent.mouseLocation) else { return }
+            let resume = self.model.resumeTab
+            self.model.resumeTab = nil
+            let tab = NotchViewModel.hoverTab(
+                dragging: NSEvent.pressedMouseButtons & 1 != 0,
+                resume: resume, live: self.liveTab, last: self.model.lastTab, notice: self.noticeTab
+            )
+            self.model.open(reason: .hover, tab: tab)
         }
         pendingOpen = work
         DispatchQueue.main.asyncAfter(deadline: .now() + UserDefaults.standard.double(forKey: SettingsKey.openDelay), execute: work)

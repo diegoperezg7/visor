@@ -43,7 +43,16 @@ final class NotchViewModel {
     /// Recogiendose: hasta que termina, el aviso de lo que esta en marcha no vuelve
     /// (si no, la forma se desplaza a un lado mientras encoge).
     private(set) var isCollapsing = false
-    var tab: Tab = .shelf
+    var tab: Tab = .shelf {
+        didSet { if tab != oldValue { selection = [] } }
+    }
+    /// Tarjetas de la bandeja o del historial elegidas con ⌘clic o ⇧clic: se
+    /// arrastran y se copian juntas. Se vacia al cambiar de seccion o al cerrar.
+    var selection: Set<UUID> = [] {
+        didSet { if selection.isEmpty { selectionAnchor = nil } }
+    }
+    /// Ultima tarjeta marcada: el ⇧clic elige desde ella.
+    @ObservationIgnored private(set) var selectionAnchor: UUID?
     private(set) var openReason: OpenReason = .hover
     var isDropTargeted = false
     /// Raton sobre el notch cerrado, antes de abrirse: se asoma un poco.
@@ -100,6 +109,8 @@ final class NotchViewModel {
 
     func close() {
         guard isOpen else { return }
+        if tab != .call, tab != .music { lastTab = tab }
+        selection = []
         closeToken += 1
         let token = closeToken
         isOpen = false
@@ -127,8 +138,70 @@ final class NotchViewModel {
         }
     }
 
+    /// Seccion desde la que se arrastro algo fuera: al volver con el raton se abre
+    /// ahi, no en la de lo que este sonando o del ultimo aviso.
+    @ObservationIgnored var resumeTab: Tab?
+    /// Ultima seccion en la que estuvo el panel al cerrarse (sin contar la llamada ni
+    /// la musica, que se abren solas mientras duran): al volver se abre ahi.
+    @ObservationIgnored private(set) var lastTab: Tab?
+
+    /// Seccion al abrir con el raton; nil deja la que hay. Por orden:
+    /// - con un arrastre en curso, la bandeja, que es donde se suelta;
+    /// - si se arrastro algo fuera, la seccion de la que salio;
+    /// - con una llamada o musica en marcha, su seccion;
+    /// - la ultima en la que estuvo el panel;
+    /// - y solo si aun no hubo ninguna, la del aviso visible (agente, correo, reunion).
+    static func hoverTab(dragging: Bool, resume: Tab?, live: Tab?, last: Tab?, notice: Tab?) -> Tab? {
+        if dragging { return .shelf }
+        return resume ?? live ?? last ?? notice
+    }
+
+    /// Donde se quedo la fila de cada seccion: al reabrir el panel (que la deshace
+    /// al cerrarse) se vuelve ahi.
+    @ObservationIgnored var scrollMemory: [Tab: AnyHashable] = [:]
+
+    /// Cada incremento pide seleccionar todo (⌘A) o copiar lo seleccionado (⌘C) en
+    /// la seccion abierta; lo atienden la bandeja, el historial y las capturas.
+    private(set) var selectAllRequest = 0
+    private(set) var copyRequest = 0
+
+    /// ⌘A y ⌘C del panel: solo en las secciones con tarjetas.
+    func shortcut(_ shortcut: NotchPanel.Shortcut) -> Bool {
+        guard isOpen, [.shelf, .clipboard, .screenshots].contains(tab) else { return false }
+        switch shortcut {
+        case .selectAll: selectAllRequest += 1
+        case .copy: copyRequest += 1
+        }
+        return true
+    }
+
+    /// ⌘clic: marca o desmarca una.
+    func toggleSelection(_ id: UUID) {
+        if selection.remove(id) == nil { selection.insert(id) }
+        selectionAnchor = id
+    }
+
+    /// ⇧clic: el rango desde la ultima marcada, en el orden en que se ven (`order`).
+    func extendSelection(to id: UUID, in order: [UUID]) {
+        selection = RangeSelection.extend(selection, anchor: selectionAnchor, to: id, in: order)
+        selectionAnchor = id
+    }
+
+    /// Escape: primero quita la seleccion (en capturas, la de las capturas); sin
+    /// nada seleccionado, cierra el panel.
+    func escape(screenshots: ScreenshotLibrary) {
+        if tab == .screenshots, !screenshots.selection.isEmpty {
+            withAnimation(AppMotion.snappy) { screenshots.clearSelection() }
+        } else if !selection.isEmpty {
+            withAnimation(AppMotion.snappy) { selection = [] }
+        } else {
+            close()
+        }
+    }
+
     func beginDragOut() {
         isDraggingOut = true
+        resumeTab = tab
         onDragOutStarted?()
     }
 

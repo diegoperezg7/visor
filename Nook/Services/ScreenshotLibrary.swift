@@ -18,7 +18,11 @@ final class ScreenshotLibrary {
 
     private(set) var folder: URL?
     private(set) var shots: [Shot] = []
-    var selection: Set<URL> = []
+    var selection: Set<URL> = [] {
+        didSet { if selection.isEmpty { anchor = nil } }
+    }
+    /// Ultima captura marcada: el ⇧clic elige desde ella.
+    @ObservationIgnored private(set) var anchor: URL?
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var watcher: DispatchSourceFileSystemObject?
@@ -256,6 +260,13 @@ final class ScreenshotLibrary {
         } else {
             selection.insert(shot.url)
         }
+        anchor = shot.url
+    }
+
+    /// ⇧clic: de la ultima marcada a esta, en el orden en que se ven.
+    func selectRange(to shot: Shot) {
+        selection = RangeSelection.extend(selection, anchor: anchor, to: shot.url, in: shots.map(\.url))
+        anchor = shot.url
     }
 
     func selectAll() { selection = Set(shots.map(\.url)) }

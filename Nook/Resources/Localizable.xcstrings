@@ -71,6 +71,16 @@
         }
       }
     },
+    "%lld elementos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items"
+          }
+        }
+      }
+    },
     "%lld h": {
       "localizations": {
         "en": {
@@ -102,6 +112,16 @@
       }
     },
     "%lld seleccionadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld selected"
+          }
+        }
+      }
+    },
+    "%lld seleccionados": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -182,6 +202,16 @@
       }
     },
     "1 seleccionada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 selected"
+          }
+        }
+      }
+    },
+    "1 seleccionado": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -801,12 +831,32 @@
         }
       }
     },
+    "Arrastra para sacar las tarjetas seleccionadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to take out the selected cards"
+          }
+        }
+      }
+    },
     "Arrastra para sacar todos los archivos de la bandeja": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Drag to take every file out of the shelf"
+          }
+        }
+      }
+    },
+    "Arrastra para sacarlos todos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to take them all out"
           }
         }
       }
@@ -827,6 +877,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Drag all"
+          }
+        }
+      }
+    },
+    "Arrastrar todo en el historial": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag all in the history"
+          }
+        }
+      }
+    },
+    "Arrástralos juntos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag them together"
           }
         }
       }
@@ -1157,6 +1227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Every AirPods model"
+          }
+        }
+      }
+    },
+    "Cada sección recuerda hasta dónde la habías desplazado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each section remembers how far you had scrolled."
           }
         }
       }
@@ -1641,6 +1721,16 @@
         }
       }
     },
+    "Copiar %lld elementos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy %lld items"
+          }
+        }
+      }
+    },
     "Copiar como": {
       "localizations": {
         "en": {
@@ -1931,6 +2021,16 @@
         }
       }
     },
+    "Donde lo dejaste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where you left off"
+          }
+        }
+      }
+    },
     "Dos ajustes de un clic para que las capturas y el consumo de Claude aparezcan solos.": {
       "localizations": {
         "en": {
@@ -1967,6 +2067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "History isn't saving what you copy"
+          }
+        }
+      }
+    },
+    "El notch se abre aunque subas el ratón de golpe hasta el borde, y vuelve a la sección en la que estabas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The notch opens even when you flick the pointer all the way to the edge, and it comes back to the section you were in."
           }
         }
       }
@@ -2037,6 +2147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete"
+          }
+        }
+      }
+    },
+    "Eliminar %lld elementos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %lld items"
           }
         }
       }
@@ -2651,6 +2771,26 @@
         }
       }
     },
+    "La primera tarjeta dice cuántas llevas, con Copiar y Quitar. ⌘A elige todas, ⌘C las copia y desde el menú se borran juntas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first card shows how many you've picked, with Copy and Clear. ⌘A picks them all, ⌘C copies them and the menu deletes them together."
+          }
+        }
+      }
+    },
+    "La selección, a mano": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selection at hand"
+          }
+        }
+      }
+    },
     "La versión clásica, por AppleScript": {
       "localizations": {
         "en": {
@@ -3057,6 +3197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Moved to Trash"
+          }
+        }
+      }
+    },
+    "Más fácil de abrir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easier to open"
           }
         }
       }
@@ -3711,6 +3861,16 @@
         }
       }
     },
+    "Pulsar una tarjeta la copia; la vista previa está en el ojo de la esquina. Al arrastrar varias capturas ves sus miniaturas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clicking a card copies it; the preview is on the eye in the corner. Dragging several screenshots shows their thumbnails."
+          }
+        }
+      }
+    },
     "Quita la miniatura flotante de macOS, que retrasa unos 5 segundos cada captura.": {
       "localizations": {
         "en": {
@@ -3867,6 +4027,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Team meeting"
+          }
+        }
+      }
+    },
+    "Saca de una vez lo que estás viendo con el filtro o la búsqueda. Al arrastrar varias tarjetas ves sus miniaturas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take out everything the filter or search shows in one go. Dragging several cards shows their thumbnails."
           }
         }
       }
@@ -4481,6 +4651,16 @@
         }
       }
     },
+    "Un clic y copiado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One click, copied"
+          }
+        }
+      }
+    },
     "Un solo botón verde con micro, cámara y colgar, y a la vista si estás silenciado.": {
       "localizations": {
         "en": {
@@ -4577,6 +4757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empty Shelf…"
+          }
+        }
+      }
+    },
+    "Varias a la vez": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several at once"
           }
         }
       }
@@ -4877,6 +5067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "⌃⌥ ← →"
+          }
+        }
+      }
+    },
+    "⌘clic marca tarjetas y capturas, ⇧clic elige un rango, y se arrastran o se copian todas juntas. Escape quita la selección.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘-click marks cards and screenshots, ⇧-click picks a range, and they drag or copy all together. Escape clears the selection."
           }
         }
       }

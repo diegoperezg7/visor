@@ -8,6 +8,10 @@ import SwiftUI
 struct Carousel<Data: RandomAccessCollection, Card: View>: View where Data.Element: Identifiable {
     let data: Data
     var minSpacing: CGFloat = 12
+    /// Tarjeta del borde izquierdo la ultima vez (el panel deshace la fila al
+    /// cerrarse): al volver se sigue ahi si aun existe.
+    var savedPosition: AnyHashable?
+    var onScroll: ((AnyHashable?) -> Void)?
     @ViewBuilder let card: (Int, Data.Element) -> Card
     @State private var cardWidth: CGFloat = 0
 
@@ -50,6 +54,10 @@ struct Carousel<Data: RandomAccessCollection, Card: View>: View where Data.Eleme
         .animation(AppMotion.snappy, value: canGoBack)
         .animation(AppMotion.snappy, value: canGoForward)
         .padding(.horizontal, margin)
+        .task {
+            if let id = savedPosition?.base as? Data.Element.ID, ids.contains(id) { position = id }
+        }
+        .onChange(of: position) { _, id in onScroll?(id.map(AnyHashable.init)) }
         // Si llega algo nuevo delante y estabas al principio, se sigue al principio.
         .onChange(of: ids.first) { old, new in
             guard let new, position == nil || position == old else { return }

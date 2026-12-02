@@ -39,6 +39,52 @@ final class ItemStoreTests: XCTestCase {
         XCTAssertEqual(history.map(\.text), ["uno", "dos"])
     }
 
+    /// Varios textos seleccionados: un solo texto, uno por linea, en su orden.
+    func testCopyingSeveralTextsJoinsThemByLine() throws {
+        store.addShelfText("uno")
+        store.addShelfText("dos")
+        let selected = try items(.shelf).reversed().map { $0 }
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("NookTest-\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        store.copyItems(selected, pasteboard: pasteboard)
+        XCTAssertEqual(pasteboard.pasteboardItems?.count, 1)
+        XCTAssertEqual(pasteboard.string(forType: .string), "uno\ndos")
+    }
+
+    /// Archivos y texto mezclados: un elemento del portapapeles por cada uno, como
+    /// las capturas seleccionadas.
+    func testCopyingFilesAndTextCopiesEveryItem() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        for name in ["a.pdf", "b.pdf"] { try Data("x".utf8).write(to: directory.appendingPathComponent(name)) }
+        store.addShelfFile(StagedFile(id: UUID(), name: "a.pdf", relativePath: "a.pdf"))
+        store.addShelfFile(StagedFile(id: UUID(), name: "b.pdf", relativePath: "b.pdf"))
+        store.addShelfText("nota")
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("NookTest-\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        store.copyItems(try items(.shelf), pasteboard: pasteboard)
+        XCTAssertEqual(pasteboard.pasteboardItems?.count, 3)
+        let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]
+        XCTAssertEqual(Set(urls?.map(\.lastPathComponent) ?? []), ["a.pdf", "b.pdf"])
+        XCTAssertEqual(pasteboard.pasteboardItems?.compactMap { $0.string(forType: .string) }, ["nota"])
+    }
+
+    /// Borrar varios seleccionados: se van ellos y sus archivos; el resto se queda.
+    func testDeletingSeveralRemovesThemAndTheirFiles() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let ids = (0..<3).map { _ in UUID() }
+        for id in ids {
+            let folder = directory.appendingPathComponent(id.uuidString, isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data("x".utf8).write(to: folder.appendingPathComponent("f.txt"))
+            store.addShelfFile(StagedFile(id: id, name: "f.txt", relativePath: "\(id.uuidString)/f.txt"))
+        }
+        let shelf = try items(.shelf)
+        store.delete(shelf.filter { $0.id != ids[1] })
+        XCTAssertEqual(try items(.shelf).map(\.id), [ids[1]])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.appendingPathComponent(ids[0].uuidString).path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: directory.appendingPathComponent(ids[1].uuidString).path))
+    }
+
     func testBlankTextIsIgnored() throws {
         store.captureText("   \n")
         XCTAssertTrue(try items(.clipboard).isEmpty)

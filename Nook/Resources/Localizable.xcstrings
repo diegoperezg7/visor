@@ -1,6 +1,46 @@
 {
   "sourceLanguage": "es",
   "strings": {
+    "Chrome, sin tapar la página": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome, without covering the page"
+          }
+        }
+      }
+    },
+    "El notch se amplía solo por los lados. Pulsa en el centro para abrir el panel completo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The notch expands sideways only. Click the center to open the full panel."
+          }
+        }
+      }
+    },
+    "La última captura, siempre a la izquierda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest screenshot, always on the left"
+          }
+        }
+      }
+    },
+    "Capturas vuelve al inicio al abrirla y cuando llega una nueva. Puedes seguir desplazándote para ver las anteriores.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshots returns to the start when you open it or a new screenshot arrives. Scroll to see earlier ones."
+          }
+        }
+      }
+    },
     "%@ tokens": {
       "localizations": {
         "en": {

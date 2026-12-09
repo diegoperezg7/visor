@@ -28,6 +28,7 @@ final class ScreenshotLibrary {
     @ObservationIgnored private var watcher: DispatchSourceFileSystemObject?
     @ObservationIgnored private var pendingReload: DispatchWorkItem?
     @ObservationIgnored private var scopedFolder: URL?
+    @ObservationIgnored private var reloadRevision = 0
 
     static let bookmarkKey = "screenshotsFolderBookmark"
     nonisolated private static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "heic", "tiff", "tif", "gif", "pdf"]
@@ -221,11 +222,14 @@ final class ScreenshotLibrary {
     /// (Escritorio, Documentos), la lectura espera a la respuesta y no debe congelar
     /// el arranque ni el notch.
     func reload() {
+        reloadRevision &+= 1
+        let revision = reloadRevision
         guard let folder else { shots = []; return }
         Task {
             let found = await Task.detached(priority: .utility) { Self.screenshots(in: folder) }.value
-            guard self.folder == folder else { return }
-            shots = found
+            // Un escaneo anterior no puede sustituir una lista ya actualizada.
+            guard self.folder == folder, self.reloadRevision == revision else { return }
+            if shots != found { shots = found }
             selection.formIntersection(found.map(\.url))
         }
     }
@@ -241,7 +245,13 @@ final class ScreenshotLibrary {
                   values.isRegularFile == true else { return nil }
             return Shot(url: url, date: values.creationDate ?? .distantPast)
         }
-        .sorted { $0.date > $1.date }
+        .sorted { a, b in
+            if a.date != b.date { return a.date > b.date }
+            // Si el sistema redondea las fechas, el sufijo numérico/nombre de las
+            // capturas de macOS desempata y el primer elemento no cambia al refrescar.
+            let nameOrder = a.url.lastPathComponent.localizedStandardCompare(b.url.lastPathComponent)
+            return nameOrder == .orderedSame ? a.url.path > b.url.path : nameOrder == .orderedDescending
+        }
     }
 
     /// Una captura lleva la marca `kMDItemIsScreenCapture`; si no (copiada de otro

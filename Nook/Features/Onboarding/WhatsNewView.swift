@@ -11,12 +11,10 @@ enum WhatsNew {
     }
 
     static let notes: [Note] = [
-        Note(icon: "checkmark.circle.fill", title: "La selección, a mano",
-             detail: "La primera tarjeta dice cuántas llevas, con Copiar y Quitar. ⌘A elige todas, ⌘C las copia y desde el menú se borran juntas."),
-        Note(icon: "square.stack.3d.up.fill", title: "Arrastrar todo en el historial",
-             detail: "Saca de una vez lo que estás viendo con el filtro o la búsqueda. Al arrastrar varias tarjetas ves sus miniaturas."),
-        Note(icon: "arrow.left.and.right", title: "Donde lo dejaste",
-             detail: "Cada sección recuerda hasta dónde la habías desplazado."),
+        Note(icon: "camera.viewfinder", title: "La última captura, siempre a la izquierda",
+             detail: "Capturas vuelve al inicio al abrirla y cuando llega una nueva. Puedes seguir desplazándote para ver las anteriores."),
+        Note(icon: "arrow.left.and.right", title: "Chrome, sin tapar la página",
+             detail: "El notch se amplía solo por los lados. Pulsa en el centro para abrir el panel completo."),
     ]
 
     static var version: String {

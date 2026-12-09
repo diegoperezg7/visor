@@ -181,9 +181,19 @@ final class NotchController {
         }) {
             monitors.append(global)
         }
-        if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] event in
-            MainActor.assumeIsolated { self?.handleMouse() }
-            return event
+        if let local = NSEvent.addLocalMonitorForEvents(matching: mask.union(.leftMouseDown), handler: { [weak self] event in
+            MainActor.assumeIsolated {
+                guard let self else { return event }
+                if event.type != .leftMouseDown {
+                    self.handleMouse()
+                } else if event.window === self.panel, self.menuBar.horizontalOnly, !self.model.isOpen,
+                          self.hud.activated == nil, self.model.closedHotRect.contains(NSEvent.mouseLocation) {
+                    self.openFromPointer(dragging: false)
+                    self.updateMouseInteraction()
+                    return nil
+                }
+                return event
+            }
         }) {
             monitors.append(local)
         }
@@ -229,10 +239,12 @@ final class NotchController {
         if hud.activated != nil { return previewHotRect }
         guard !model.isCollapsing, hud.isActionable, let notice = hud.current ?? hud.ambient else { return model.closedHotRect }
         let free = menuBar.free
-        if let island = HUDActivity.island(for: notice, leftFree: free.left, rightFree: free.right) {
+        let compact = menuBar.horizontalOnly
+        if let island = HUDActivity.island(for: notice, leftFree: free.left, rightFree: free.right, horizontalOnly: compact) {
             return NotchMetrics.reachingTop(model.metrics.islandRect(content: island.content, extra: island.extra))
         }
-        let sides = HUDSides.make(desired: HUDActivity.side(for: notice), leftFree: free.left, rightFree: free.right)
+        let sides = HUDSides.make(desired: HUDActivity.side(for: notice), leftFree: free.left,
+                                  rightFree: free.right, horizontalOnly: compact)
         return NotchMetrics.reachingTop(model.metrics.closedNoticeRect(sides: sides))
     }
 
@@ -240,7 +252,9 @@ final class NotchController {
     /// recalcula ya, sin esperar a que se mueva el raton (si no, el primer clic sobre
     /// un ala recien aparecida atravesaria el panel).
     private func observeHUD() {
+        let wasCompact = menuBar.horizontalOnly
         withObservationTracking {
+            _ = menuBar.horizontalOnly
             _ = hud.current
             _ = hud.activated
             _ = hud.ambient
@@ -248,8 +262,16 @@ final class NotchController {
             // onChange llega antes del cambio: se mira en la siguiente vuelta.
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
-                    self?.updateMouseInteraction()
-                    self?.observeHUD()
+                    guard let self else { return }
+                    if !wasCompact, self.menuBar.horizontalOnly {
+                        self.pendingOpen?.cancel()
+                        self.pendingOpen = nil
+                        if self.model.openReason == .hover, !self.model.isDraggingOut, !self.model.isPreviewing {
+                            self.model.close()
+                        }
+                    }
+                    self.updateMouseInteraction()
+                    self.observeHUD()
                 }
             }
         }
@@ -329,24 +351,26 @@ final class NotchController {
     /// Un respiro (100 ms por defecto, configurable) evita abrir al cruzar el notch
     /// de paso hacia un menu y deja ver como se asoma.
     private func scheduleOpen() {
-        guard pendingOpen == nil else { return }
+        guard !menuBar.horizontalOnly, pendingOpen == nil else { return }
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
             self.pendingOpen = nil
             // Ya abierto (al entrar un arrastre se abre la bandeja al momento): no se
             // cambia de seccion, o el archivo acabaria sobre la musica o el correo.
-            guard !self.model.isOpen else { return }
-            guard self.model.closedHotRect.contains(NSEvent.mouseLocation) else { return }
-            let resume = self.model.resumeTab
-            self.model.resumeTab = nil
-            let tab = NotchViewModel.hoverTab(
-                dragging: NSEvent.pressedMouseButtons & 1 != 0,
-                resume: resume, live: self.liveTab, last: self.model.lastTab, notice: self.noticeTab
-            )
-            self.model.open(reason: .hover, tab: tab)
+            guard !self.model.isOpen, !self.menuBar.horizontalOnly,
+                  self.model.closedHotRect.contains(NSEvent.mouseLocation) else { return }
+            self.openFromPointer(dragging: NSEvent.pressedMouseButtons & 1 != 0)
         }
         pendingOpen = work
         DispatchQueue.main.asyncAfter(deadline: .now() + UserDefaults.standard.double(forKey: SettingsKey.openDelay), execute: work)
+    }
+
+    private func openFromPointer(dragging: Bool) {
+        let resume = model.resumeTab
+        model.resumeTab = nil
+        let tab = NotchViewModel.hoverTab(dragging: dragging, resume: resume, live: liveTab,
+                                        last: model.lastTab, notice: noticeTab)
+        model.open(reason: .hover, tab: tab)
     }
 
     private func scheduleClose() {

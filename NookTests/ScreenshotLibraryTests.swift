@@ -53,4 +53,24 @@ final class ScreenshotLibraryTests: XCTestCase {
         let names = ScreenshotLibrary.screenshots(in: folder).map(\.url.lastPathComponent)
         XCTAssertEqual(names, ["Screenshot B.png", "Screenshot C.png", "Screenshot A.png"])
     }
+
+    func testNewScreenshotDisplacesTheFormerFirst() throws {
+        let now = Date()
+        _ = try file("Screenshot A.png", created: now.addingTimeInterval(-120))
+        let names = { ScreenshotLibrary.screenshots(in: self.folder).map(\.url.lastPathComponent) }
+        XCTAssertEqual(names(), ["Screenshot A.png"])
+
+        _ = try file("Screenshot B.png", created: now)
+        XCTAssertEqual(names(), ["Screenshot B.png", "Screenshot A.png"])
+    }
+
+    func testSameCreationDateKeepsAStableNewestFirstOrder() throws {
+        let date = Date()
+        _ = try file("Screenshot 2.png", created: date)
+        _ = try file("Screenshot 10.png", created: date)
+        for _ in 0..<4 {
+            XCTAssertEqual(ScreenshotLibrary.screenshots(in: folder).map(\.url.lastPathComponent),
+                           ["Screenshot 10.png", "Screenshot 2.png"])
+        }
+    }
 }

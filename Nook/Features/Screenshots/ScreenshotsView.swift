@@ -91,8 +91,9 @@ struct ScreenshotsView: View {
     // MARK: - Tira
 
     private var strip: some View {
-        Carousel(data: library.shots, savedPosition: model.scrollMemory[.screenshots],
-                 onScroll: { model.scrollMemory[.screenshots] = $0 }) { _, shot in
+        // Capturas no recupera una posición antigua. Si cambia la primera, reconstruimos
+        // la fila en el origen: SwiftUI no debe conservar una tarjeta anterior bajo el cursor.
+        Carousel(data: library.shots) { _, shot in
             ScreenshotCard(
                 shot: shot,
                 selected: library.selection.contains(shot.url),
@@ -111,6 +112,7 @@ struct ScreenshotsView: View {
             )
             .transition(.scale(scale: 0.85).combined(with: .opacity))
         }
+        .id(library.shots.first?.id)
         .frame(height: NotchMetrics.cardRowHeight)
     }
 

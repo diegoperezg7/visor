@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Capturas de pantalla: las de la carpeta de capturas, la mas reciente primero.
 /// Un clic selecciona; arriba se copian o se mandan a la Papelera las elegidas.
@@ -9,6 +10,8 @@ struct ScreenshotsView: View {
     @Bindable var library: ScreenshotLibrary
 
     @State private var copiedCount: Int?
+    @State private var exportingComparison = false
+    @Environment(SystemHUD.self) private var hud
 
     var body: some View {
         VStack(spacing: 0) {
@@ -69,6 +72,22 @@ struct ScreenshotsView: View {
                     }
                 }
             }
+            if selected.count == 2 {
+                Button {
+                    exportComparison()
+                } label: {
+                    Image(systemName: "rectangle.split.2x1")
+                        .font(AppTypography.bodyStrong)
+                        .foregroundStyle(AppColors.textPrimary)
+                        .frame(width: 32, height: 28)
+                        .modifier(ToolbarSurface(prominent: false, interactive: !exportingComparison))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(exportingComparison)
+                .accessibilityLabel(Text("Exportar antes y después"))
+                .help(Text("Exportar antes y después"))
+            }
             ToolbarButton(title: "Copiar", icon: "doc.on.doc", prominent: true, disabled: selected.isEmpty) {
                 copy(selected.map(\.url))
             }
@@ -86,6 +105,62 @@ struct ScreenshotsView: View {
             withAnimation(AppMotion.snappy) { copiedCount = nil }
         }
         model.didCopy()
+    }
+
+    /// library.selectedShots uses the displayed order (newest first). Snapshot
+    /// the pair before starting async work so another capture cannot change it.
+    private func exportComparison() {
+        let shots = library.selectedShots
+        guard shots.count == 2, !exportingComparison else { return }
+        let before = shots[1].url
+        let after = shots[0].url
+        let beforeLabel = String(localized: "Antes")
+        let afterLabel = String(localized: "Después")
+        exportingComparison = true
+        Task { @MainActor in
+            defer { exportingComparison = false }
+            let png: Data
+            do {
+                png = try await Task.detached(priority: .userInitiated) {
+                    try ScreenshotComparison.png(before: before, after: after, beforeLabel: beforeLabel, afterLabel: afterLabel)
+                }.value
+            } catch {
+                showComparisonError(String(localized: "No se pudieron leer ambas capturas. Elige dos imágenes compatibles, no PDF."))
+                return
+            }
+            let panel = NSSavePanel()
+            panel.title = String(localized: "Exportar antes y después")
+            panel.allowedContentTypes = [.png]
+            panel.canCreateDirectories = true
+            panel.directoryURL = .downloadsDirectory
+            panel.nameFieldStringValue = String(localized: "Antes y después.png")
+            panel.prompt = String(localized: "Guardar PNG")
+            panel.message = String(localized: "La captura más antigua va a la izquierda. Se guarda un PNG; Visor no lo envía a nadie.")
+            let preview = NSImageView(frame: NSRect(x: 0, y: 0, width: 420, height: 150))
+            preview.image = NSImage(data: png)
+            preview.imageScaling = .scaleProportionallyDown
+            preview.setAccessibilityLabel(String(localized: "Vista previa de antes y después"))
+            panel.accessoryView = preview
+            NSApp.activate()
+            guard await panel.begin() == .OK, let url = panel.url else { return }
+            do {
+                try await Task.detached(priority: .userInitiated) {
+                    try ScreenshotComparison.save(png, to: url)
+                }.value
+                hud.show(.notice(icon: "checkmark.circle.fill", text: String(localized: "Comparativa guardada")), for: 2)
+            } catch {
+                showComparisonError(String(localized: "No se pudo guardar el PNG. Usa otro nombre o elige una carpeta donde puedas escribir."))
+            }
+        }
+    }
+
+    private func showComparisonError(_ message: String) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = String(localized: "Exportar antes y después")
+        alert.informativeText = message
+        NSApp.activate()
+        alert.runModal()
     }
 
     // MARK: - Tira
@@ -107,6 +182,8 @@ struct ScreenshotsView: View {
                 onCopy: { copy([shot.url]) },
                 onTrash: { withAnimation(AppMotion.snappy) { library.trash([shot.url]) } },
                 onDragStart: model.beginDragOut,
+                onCompare: library.selection.count == 2 && library.selection.contains(shot.url) && !exportingComparison
+                    ? exportComparison : nil,
                 groupDrag: library.selection.contains(shot.url) && library.selection.count > 1
                     ? { library.selectedShots.map { DragEntry.file($0.url, preview: Thumbnails.cached(for: $0.url, size: ScreenshotCard.thumbnailSize)) } } : nil
             )
@@ -233,6 +310,7 @@ private struct ScreenshotCard: View {
     let onCopy: () -> Void
     let onTrash: () -> Void
     let onDragStart: () -> Void
+    var onCompare: (() -> Void)?
     var groupDrag: (() -> [DragEntry])?
 
     @State private var hovering = false
@@ -315,6 +393,9 @@ private struct ScreenshotCard: View {
         }
         .contextMenu {
             Button("Copiar", systemImage: "doc.on.doc", action: onCopy)
+            if let onCompare {
+                Button("Exportar antes y después", systemImage: "rectangle.split.2x1", action: onCompare)
+            }
             Button("Vista previa", systemImage: "eye") { QuickLookPresenter.shared.show(shot.url) }
             Button("Copiar texto de la imagen", systemImage: "text.viewfinder") { copyText(shot.url) }
             Button("Mostrar en Finder", systemImage: "folder") {

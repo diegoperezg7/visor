@@ -151,6 +151,9 @@ changed later.
 
 ## Your privacy
 
+  Select exactly two captures and choose **Export before and after** to save one local PNG.
+  The older capture goes on the left; a preview appears before you save. Originals stay
+  untouched and nothing is uploaded. PDF captures are not supported for this export.
 - **Nothing leaves your Mac.** No accounts, no servers, no analytics.
 - Only the mail you look at is read, and remote images don't load until you ask.
 - You can hide the panel from screenshots and screen recordings.

@@ -1,6 +1,106 @@
 {
   "sourceLanguage": "es",
   "strings": {
+    "Exportar antes y después": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export before and after"
+          }
+        }
+      }
+    },
+    "Antes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before"
+          }
+        }
+      }
+    },
+    "Después": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After"
+          }
+        }
+      }
+    },
+    "Antes y después.png": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before and after.png"
+          }
+        }
+      }
+    },
+    "Guardar PNG": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save PNG"
+          }
+        }
+      }
+    },
+    "La captura más antigua va a la izquierda. Se guarda un PNG; Visor no lo envía a nadie.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The older capture is on the left. Visor saves a PNG without sending it anywhere."
+          }
+        }
+      }
+    },
+    "Vista previa de antes y después": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before and after preview"
+          }
+        }
+      }
+    },
+    "Comparativa guardada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparison saved"
+          }
+        }
+      }
+    },
+    "No se pudieron leer ambas capturas. Elige dos imágenes compatibles, no PDF.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read both screenshots. Choose two supported images, not PDFs."
+          }
+        }
+      }
+    },
+    "No se pudo guardar el PNG. Usa otro nombre o elige una carpeta donde puedas escribir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save the PNG. Choose a different name or a writable folder."
+          }
+        }
+      }
+    },
     "Chrome, sin tapar la página": {
       "localizations": {
         "en": {

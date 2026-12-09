@@ -10,6 +10,7 @@
 		003C6E4DB629ABB0FBE9BCBD /* NotchPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85211BF4348740C571E070F0 /* NotchPanel.swift */; };
 		011D05FA92FAB0B3DF44A21B /* TextTransformTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 478C3AF4A455D260F177913B /* TextTransformTests.swift */; };
 		048B67DECCB833E825147399 /* NotchViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98F89F62FD9A75CDA9F0097E /* NotchViewModelTests.swift */; };
+		0CE638B5367D69E279E83A98 /* ScreenshotComparisonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20E77EBF19668ECA6FD687D7 /* ScreenshotComparisonTests.swift */; };
 		04EAAD5D4D361333BF65FB34 /* ScreenshotLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9526444630A27DAF2E64ACBC /* ScreenshotLibraryTests.swift */; };
 		057A11D2B97C4D3DD5925376 /* ShakeDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22E3C14231B92AD684A7FA07 /* ShakeDetectorTests.swift */; };
 		057E94EBFC1DCDF8E7C53CF5 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2988C736CCAF8A9213C411B /* AppSettings.swift */; };
@@ -80,6 +81,7 @@
 		98FF961B91A1EAF91E4729E9 /* HUDSidesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1252601EBED9CBF4375C7F2 /* HUDSidesTests.swift */; };
 		9F62B875BB54039E08E7C42B /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9ED0324EB54CC305C7C511CA /* Localizable.xcstrings */; };
 		A07E7BEDFC925DFDE4D951B4 /* MIMETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C16CEFF310C97BABADCF9DE3 /* MIMETests.swift */; };
+		52DCA64F914BC70393C07D0F /* ScreenshotComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF1327A3C5D6331ADCA03E7E /* ScreenshotComparison.swift */; };
 		A2421D45EB5CF2A50C00129D /* ScreenshotLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070732A66A26FFFB232AFD32 /* ScreenshotLibrary.swift */; };
 		A4A0E1DA0DDA1431733498E3 /* NookApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E12DEFF243E7B4B84A7A135 /* NookApp.swift */; };
 		A8791B8672B6B8D9C5FDB854 /* HUDActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B99070D615C306E37876A84 /* HUDActivity.swift */; };
@@ -131,6 +133,7 @@
 		007AA4253F285A9F465AE5F5 /* NotchMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchMetrics.swift; sourceTree = "<group>"; };
 		022144C0BA47F49B651F7CB0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		0703CC2EA9365ACDE4E73D12 /* AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColors.swift; sourceTree = "<group>"; };
+		CF1327A3C5D6331ADCA03E7E /* ScreenshotComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotComparison.swift; sourceTree = "<group>"; };
 		070732A66A26FFFB232AFD32 /* ScreenshotLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotLibrary.swift; sourceTree = "<group>"; };
 		098BD7AEE1760FBDD3598D29 /* AgentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentsView.swift; sourceTree = "<group>"; };
 		0BB66BEFBE67290FF72A20FC /* DropReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropReader.swift; sourceTree = "<group>"; };
@@ -192,6 +195,7 @@
 		8B838B524EC00D7BEE032A3B /* ItemStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemStore.swift; sourceTree = "<group>"; };
 		8B99070D615C306E37876A84 /* HUDActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDActivity.swift; sourceTree = "<group>"; };
 		8E0BB6FE9458ACA72F8C437F /* FileImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileImporter.swift; sourceTree = "<group>"; };
+		20E77EBF19668ECA6FD687D7 /* ScreenshotComparisonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotComparisonTests.swift; sourceTree = "<group>"; };
 		9526444630A27DAF2E64ACBC /* ScreenshotLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotLibraryTests.swift; sourceTree = "<group>"; };
 		97A2195822D463D4D4887F5B /* SelectionActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionActions.swift; sourceTree = "<group>"; };
 		98F89F62FD9A75CDA9F0097E /* NotchViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchViewModelTests.swift; sourceTree = "<group>"; };
@@ -298,6 +302,7 @@
 				BACF81D6408E8F651C5DEA1C /* QuickLookPresenter.swift */,
 				AA0BCF5BE6081D141698EBC9 /* QuickMath.swift */,
 				D8DB70FBFA418B03D230543E /* QuickShare.swift */,
+				CF1327A3C5D6331ADCA03E7E /* ScreenshotComparison.swift */,
 				070732A66A26FFFB232AFD32 /* ScreenshotLibrary.swift */,
 				F8776D480AD1CB6DE858DB46 /* ScreenText.swift */,
 				F56E04FF0D99585993F1B914 /* SystemHUD.swift */,
@@ -490,6 +495,7 @@
 				AA44ABB2EFDDE8F0C5976A9D /* PersistenceTests.swift */,
 				F317092A40CD6A168EF81E1F /* QuickEventParserTests.swift */,
 				0C8BFC956A6832F4C5BEF158 /* QuickMathTests.swift */,
+				20E77EBF19668ECA6FD687D7 /* ScreenshotComparisonTests.swift */,
 				9526444630A27DAF2E64ACBC /* ScreenshotLibraryTests.swift */,
 				22E3C14231B92AD684A7FA07 /* ShakeDetectorTests.swift */,
 				478C3AF4A455D260F177913B /* TextTransformTests.swift */,
@@ -712,6 +718,7 @@
 				D6013745710651EB09D297A5 /* QuickShare.swift in Sources */,
 				D867181207BACD18D9795D5C /* RangeSelection.swift in Sources */,
 				65F819A7610CA962208B7F0F /* ScreenText.swift in Sources */,
+				52DCA64F914BC70393C07D0F /* ScreenshotComparison.swift in Sources */,
 				A2421D45EB5CF2A50C00129D /* ScreenshotLibrary.swift in Sources */,
 				F54D8185779B29779B5F87E3 /* ScreenshotsView.swift in Sources */,
 				6584CEA71D7F6BBE3C3ED0CB /* SelectionActions.swift in Sources */,
@@ -755,6 +762,7 @@
 				B9E8F16B26A03558C22E7F58 /* PersistenceTests.swift in Sources */,
 				C49B334F0072110059AEEC30 /* QuickEventParserTests.swift in Sources */,
 				637DE45318A33613D81766B9 /* QuickMathTests.swift in Sources */,
+				0CE638B5367D69E279E83A98 /* ScreenshotComparisonTests.swift in Sources */,
 				04EAAD5D4D361333BF65FB34 /* ScreenshotLibraryTests.swift in Sources */,
 				057A11D2B97C4D3DD5925376 /* ShakeDetectorTests.swift in Sources */,
 				011D05FA92FAB0B3DF44A21B /* TextTransformTests.swift in Sources */,

@@ -48,6 +48,24 @@ final class HUDSidesTests: XCTestCase {
         XCTAssertNil(HUDActivity.island(for: .audioDevice(name: name, icon: "airpods.pro"), leftFree: 300, rightFree: 80))
     }
 
+    func testChromeNeverGrowsDownWithNoRoomForWings() {
+        let sides = HUDSides.make(desired: 112, leftFree: 10, rightFree: 20, horizontalOnly: true)
+        XCTAssertEqual(sides.left, 0)
+        XCTAssertEqual(sides.right, 0)
+        XCTAssertNil(HUDActivity.island(for: .notice(icon: "bell", text: "Test"),
+                                        leftFree: 10, rightFree: 20, horizontalOnly: true))
+        let oneWing = HUDSides.make(desired: 112, leftFree: 10, rightFree: 160, horizontalOnly: true)
+        XCTAssertEqual(oneWing, HUDSides(left: 0, right: 156, merged: true))
+    }
+
+    func testCompactPolicyIsLimitedToChrome() {
+        XCTAssertTrue(MenuBarSpace.prefersHorizontalNotch(for: "com.google.Chrome"))
+        XCTAssertTrue(MenuBarSpace.prefersHorizontalNotch(for: "com.google.Chrome.canary"))
+        XCTAssertFalse(MenuBarSpace.prefersHorizontalNotch(for: "com.apple.Safari"))
+        XCTAssertFalse(MenuBarSpace.prefersHorizontalNotch(for: "com.google.Chrome.helper"))
+        XCTAssertFalse(MenuBarSpace.prefersHorizontalNotch(for: nil))
+    }
+
     func testNoNoticeNoGrowth() {
         XCTAssertEqual(HUDSides.make(desired: 0, leftFree: 10, rightFree: 10), HUDSides(left: 0, right: 0, merged: false))
     }

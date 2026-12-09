@@ -30,12 +30,16 @@ struct NotchRootView: View {
         let card = metrics.previewSize(content: preview.map(HUDPreviewCard.contentSize(for:)) ?? .zero)
         // Cada lado crece hasta donde empiezan los menus o los iconos de la barra.
         let free = menuBar.free
+        let compact = menuBar.horizontalOnly
         // Un aviso que no cabe a ningun lado (la barra llena hasta el notch) no va en
         // las alas: sale como isla, simetrica y hacia abajo.
-        let spec = notice.flatMap { HUDActivity.island(for: $0, leftFree: free.left, rightFree: free.right) }
+        let spec = notice.flatMap { HUDActivity.island(for: $0, leftFree: free.left, rightFree: free.right, horizontalOnly: compact) }
         let island = spec != nil
         let islandSize = metrics.islandSize(content: spec?.content ?? 0, extra: spec?.extra ?? NotchMetrics.islandExtra)
-        let sides = HUDSides.make(desired: island ? 0 : notice.map(HUDActivity.side(for:)) ?? 0, leftFree: free.left, rightFree: free.right)
+        let sides = HUDSides.make(desired: island ? 0 : notice.map(HUDActivity.side(for:)) ?? 0,
+                                  leftFree: free.left, rightFree: free.right, horizontalOnly: compact)
+        let peekScale: CGFloat = model.isPeeking && !model.isOpen && !AppMotion.reduceMotion ? 1.02 : 1
+        let pressScale: CGFloat = pressingNotice && notice != nil && !AppMotion.reduceMotion ? 1.05 : 1
         let closedWidth = metrics.closedSize.width + sides.left + sides.right
         let width = model.expandedWidth ? open.width : preview != nil ? card.width : island ? islandSize.width : closedWidth
         // Si un lado crece mas que el otro, la forma se desplaza para que el notch
@@ -74,7 +78,7 @@ struct NotchRootView: View {
                         .simultaneousGesture(pressGesture)
                         .id(notice.family)
                         .transition(noticeTransition)
-                } else if let notice {
+                } else if let notice, sides.left > 0 || sides.right > 0 {
                     HUDActivity(kind: notice, metrics: metrics, sides: sides)
                         .frame(width: closedWidth)
                         .contentShape(Rectangle())
@@ -126,9 +130,9 @@ struct NotchRootView: View {
                 }
             }
             // Cerrado y con el raton encima, se asoma un poco desde arriba.
-            .scaleEffect(model.isPeeking && !model.isOpen && !AppMotion.reduceMotion ? 1.02 : 1, anchor: .top)
+            .scaleEffect(x: peekScale, y: compact ? 1 : peekScale, anchor: .top)
             // Al pulsar un aviso, se hincha un poco mas y vuelve al soltar.
-            .scaleEffect(pressingNotice && notice != nil && !AppMotion.reduceMotion ? 1.05 : 1, anchor: .top)
+            .scaleEffect(x: pressScale, y: compact ? 1 : pressScale, anchor: .top)
             .animation(AppMotion.press, value: pressingNotice)
             // Al arrastrar algo encima, el panel "respira" hacia abajo.
             .scaleEffect(model.isDropTargeted && model.isOpen && !AppMotion.reduceMotion ? 1.03 : 1, anchor: .top)
